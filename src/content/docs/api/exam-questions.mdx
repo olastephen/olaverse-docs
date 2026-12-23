@@ -117,6 +117,7 @@ for q in r["questions"]:
 | `age` | `"11-12"` | `9-10`, `11-12`, `13-14` or `15-17`. |
 | `n` | `6` | The most questions to return: 3 to 8. Questions that ask about the same details as an earlier one are removed, so a draft with fewer distinct points to work on gets fewer questions. |
 | `diagnosis` | `true` | Also judge the draft's goal, obstacle and cause and effect, each with evidence quoted from it and a status (`clear` or `weak`). The questions focus on the weak parts. |
+| `bank` | `false` | `true` to choose every question from the built-in question bank (English), or your own bank as a list. See [Question bank](#question-bank). |
 
 ```json
 {"model": "mist-qg-instruct-1.0", "language": "eng", "warnings": [],
@@ -126,6 +127,28 @@ for q in r["questions"]:
  "questions": [{"focus": "goal", "question": "What does Amara hope the key will open?"}, "..."],
  "usage": {"input_tokens": 410, "output_tokens": 260}}
 ```
+
+### Question bank
+
+With `bank`, the model never writes a question. It judges the draft, then picks questions from a bank by ID and fills their slots with short phrases copied word for word from the draft. Every question a student sees is one from the bank, so the tool can't suggest plot or slip into its own wording.
+
+- Each of the three areas gets its own question: two for a weak area, one for a clear one, so a draft gets 3 to 6 questions.
+- A slot whose phrase isn't in the draft, or a question picked twice, is dropped. If an area is left with none, a question for it that needs no phrase is added. `bank` in the response lists what was dropped and added.
+- Stories told as "I" get the `you` wording of each question ("What do you want most in this story?").
+- A question can be marked for one status with `when`. A weak area gets questions about what's missing ("What could make it harder for Amara to get what she wants?"), never ones that assume it's there ("What stands in Amara's way?"). A clear area gets questions that go deeper into what works.
+
+`bank: true` uses the built-in English bank of 46 questions. To use your own, in any language, send a list:
+
+```json
+{"draft": "…", "language": "Swedish", "bank": [
+  {"id": "G-01", "focus": "goal", "question": "Vad vill {character} mest av allt?", "you": "Vad vill du mest av allt?"},
+  {"id": "O-01", "focus": "obstacle", "when": "clear", "question": "Vad står i vägen för {character}?", "you": "Vad står i vägen för dig?"},
+  {"id": "O-02", "focus": "obstacle", "when": "weak", "question": "Vad skulle kunna göra det svårare för {character}?", "you": "Vad skulle kunna göra det svårare för dig?"},
+  {"id": "C-01", "focus": "cause_effect", "question": "Där du skrev \"{quote}\", vad fick det att hända?"}
+]}
+```
+
+A bank needs 3 to 90 questions with different IDs, covering `goal`, `obstacle` and `cause_effect`. The slots are `{character}` (the main character's name from the draft), and `{quote}`, `{event_a}` and `{event_b}` (phrases of up to 15 words from the draft); put phrase slots in quotation marks so the sentence stays grammatical whatever is copied. `when` is `weak`, `clear` or left out for either; each area needs a question for each status. Each question in the response has its bank `id`.
 
 ## Languages
 
