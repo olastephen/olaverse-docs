@@ -114,7 +114,7 @@ for q in r["questions"]:
 | `draft` | required | The student's draft, up to 12,000 characters. |
 | `language` | `"eng"` | The questions' language. |
 | `age` | `"11-12"` | `9-10`, `11-12`, `13-14` or `15-17`. |
-| `n` | `6` | How many questions: 3 to 8. |
+| `n` | `6` | The most questions to return: 3 to 8. Questions that ask about the same details as an earlier one are removed, so a draft with fewer distinct points to work on gets fewer questions. |
 | `diagnosis` | `true` | Also judge the draft's goal, obstacle and cause and effect, each with evidence quoted from it and a status (`clear` or `weak`). The questions focus on the weak parts. |
 
 ```json
