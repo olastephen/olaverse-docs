@@ -92,8 +92,9 @@ r = call("/v1/questions/quiz", {
 | `lesson.prior_knowledge` | `[]` | What pupils should already know: used by starter quizzes. |
 | `quiz` | `"exit"` | `exit` checks what pupils learned; `starter` checks the prior knowledge they need. |
 | `items` | `{"mcq": 4, "short_answer": 1, "match": 1}` | How many of each type, 1 to 12 in all: `mcq`, `mcq_multi` (more than one correct answer), `fill_gap`, `short_answer`, `match` and `order`. |
+| `language` | `"eng"` | The quiz's language, as a code or English name: `fra`, `fr` or `French`. The lesson can be written in any language. See [Languages](#languages). |
 
-The response is `{"model", "quiz", "items": [...], "usage"}`. Every item has a `type` field: `mcq` has `options` and `answer`, `mcq_multi` has `options` and `answers`, `fill_gap` has `sentence`, `answer` and `also_accept`, `short_answer` has `model_answer` and `marking_points`, `match` has `pairs` (`[left, right]`), and `order` has `in_order`. Quizzes are written in English with British spelling.
+The response is `{"model", "quiz", "language", "items": [...], "warnings", "usage"}`. Every item has a `type` field: `mcq` has `options` and `answer`, `mcq_multi` has `options` and `answers`, `fill_gap` has `sentence`, `answer` and `also_accept`, `short_answer` has `model_answer` and `marking_points`, `match` has `pairs` (`[left, right]`), and `order` has `in_order`. Quizzes are written in English with British spelling.
 
 ## Writing feedback
 
@@ -128,7 +129,7 @@ for q in r["questions"]:
 
 ## Languages
 
-Exam items and writing feedback can be written in 34 languages. The model is strongest in **English**, and works well in French, Spanish, Portuguese, Swedish, Italian, German, Dutch, Russian, Ukrainian, Turkish, Arabic, Persian, Indonesian, Vietnamese, Chinese, Japanese, Korean, Afrikaans and Nigerian Pidgin.
+Exam items, quizzes and writing feedback can be written in 34 languages. The model is strongest in **English**, and works well in French, Spanish, Portuguese, Swedish, Italian, German, Dutch, Russian, Ukrainian, Turkish, Arabic, Persian, Indonesian, Vietnamese, Chinese, Japanese, Korean, Afrikaans and Nigerian Pidgin.
 
 Polish, Hindi, Bengali, Urdu, Thai, Tamil, Telugu, Swahili, Amharic, Hausa, Yoruba, Igbo, Zulu and Somali are accepted but not yet recommended: the response carries a warning, and a speaker of the language should review the output.
 
