@@ -9,7 +9,7 @@ Olaverse speaks the two formats most AI clients already use, so you can switch b
 
 | Format | Endpoint | Models | Works with |
 | --- | --- | --- | --- |
-| OpenAI chat completions | `POST /v1/chat/completions` | `mist-qg-1.1`, `mist-extract-1.0` | OpenAI SDKs, OpenRouter-style clients, anything that takes an OpenAI base URL |
+| OpenAI chat completions | `POST /v1/chat/completions` | `mist-qg-1.1`, `mist-qg-instruct-1.0`, `mist-extract-1.0` | OpenAI SDKs, OpenRouter-style clients, anything that takes an OpenAI base URL |
 | System One decisions | `POST /v1/systemone` | `purplemist-mini-2.0` | TypeSafe SDK, OpenRouter's System One API, Ollama, LiteLLM |
 
 Model ids can be given as `olaverse/<name>` too, in any case: `olaverse/MIST-Extract-1.0` and `mist-extract-1.0` are the same model.
@@ -52,6 +52,25 @@ curl "$OLAVERSE_URL/v1/chat/completions" \
 - A form like `Write 3 questions ... Passage: <text>` works too; the count and the passage are read from it.
 - The answer is always valid JSON: `{"questions": [...]}`. `n` is a maximum: a passage that supports fewer questions gives fewer.
 - System messages are ignored: the model takes no instructions besides the passage, the count and the languages.
+
+### Exam questions, quizzes and writing feedback
+
+`mist-qg-instruct-1.0` is a chat model: send your own system and user messages, and it answers with JSON. The prompts it was trained on are on its [model card](https://huggingface.co/olaverse/MIST-QG-Instruct-1.0); for most uses the task endpoints, which build those prompts for you, are simpler: see [Exam questions & quizzes](/api/exam-questions/).
+
+```python
+r = client.chat.completions.create(
+    model="mist-qg-instruct-1.0",
+    messages=[
+        {"role": "system", "content": "You write exam practice questions for secondary-school students (ages 14 to 19). "
+                                      'Reply with JSON only: {"suitable":true,"items":[...]} where each item is '
+                                      'questions: {"question"}.'},
+        {"role": "user", "content": "Subject: Biology\nSource:\nPlants make glucose by photosynthesis...\n\n"
+                                    "Write 3 open questions that the passage answers, all testing different points in English. Difficulty: mixed."},
+    ],
+)
+```
+
+Thinking is always off, as the model was trained. `temperature` (default 0.4), `top_p`, `max_tokens` (up to 6,000), `stop`, `seed` and `response_format` are passed through.
 
 ### Document extraction
 

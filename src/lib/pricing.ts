@@ -20,6 +20,7 @@ export const DEFAULT_PRICES: PriceTable = {
 	'purplemist-mini-2.0': { unit: 'tokens', input: 0.02, output: null },
 	'mist-extract-1.0': { unit: 'tokens', input: 0.8, output: 4 },
 	'mist-qg-1.1': { unit: 'tokens', input: 0.1, output: 0.4 },
+	'mist-qg-instruct-1.0': { unit: 'tokens', input: 0.2, output: 0.8 },
 	'lid-neural-608': { unit: 'requests', price: 0.3, per: 1_000 },
 	'lid-lite-608': { unit: 'requests', price: 0.05, per: 1_000 },
 	'diacnet-2.0': { unit: 'characters', price: 1.0, per: 1_000_000 },
@@ -34,6 +35,7 @@ export const CAPABILITY_MODELS: Record<string, string[]> = {
 	'language-id': ['lid-neural-608', 'lid-lite-608'],
 	diacritize: ['diacnet-2.0', 'diacnet-mini-2.0', 'diactag-2.0'],
 	questions: ['mist-qg-1.1'],
+	'questions-instruct': ['mist-qg-instruct-1.0'],
 };
 
 /* ── The gateway's shape ─────────────────────────────────────────────────────── */

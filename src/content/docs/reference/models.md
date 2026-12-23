@@ -48,6 +48,14 @@ All Olaverse models are open-weight and published on [Hugging Face](https://hugg
 | --- | --- | --- |
 | [`mist-qg-1.1`](https://huggingface.co/olaverse/MIST-QG-1.1) | 4B | Passages in 324 languages; questions in the passage's own language, English, French, or 30 widely spoken languages. Passages up to 100,000 characters, split into ~2,000-character chunks; `n` from 1 to 100, or `"auto"`. Replaces `mist-qg-1.5b`. |
 
+## Exam questions, quizzes and writing feedback
+
+`POST /v1/questions/exam`, `/v1/questions/quiz`, `/v1/questions/coach` · [Exam questions & quizzes](/api/exam-questions/)
+
+| Model | Size | Notes |
+| --- | --- | --- |
+| [`mist-qg-instruct-1.0`](https://huggingface.co/olaverse/MIST-QG-Instruct-1.0) | 4B | Exam items to order (5 types, 1 to 50 per request, sources up to 200,000 characters), lesson quizzes in 6 question types, and story-coaching questions. 34 languages, strongest in English. Also on `/v1/chat/completions`. |
+
 ## Utility endpoints
 
 | Endpoint | Key | What it does |

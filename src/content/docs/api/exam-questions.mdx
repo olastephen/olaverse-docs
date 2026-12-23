@@ -1,0 +1,152 @@
+---
+title: Exam questions, quizzes and writing feedback
+description: Exam practice items from any teaching material, lesson quizzes in the mix you ask for, and story-coaching questions that never write the story, as JSON.
+---
+
+import Price from '../../../components/Price.astro';
+import { Aside } from '@astrojs/starlight/components';
+
+<div class="ola-endpoint">
+	<code>POST /v1/questions/exam</code><code>POST /v1/questions/quiz</code><code>POST /v1/questions/coach</code><code><Price model="questions-instruct" format="from" /></code>
+</div>
+
+Questions written to your spec, for learning products. Give it teaching material and it writes exam practice items of the type, number, difficulty and language you ask for, each with its working and an explanation. Give it a lesson plan and it writes a starter or exit quiz in the exact mix of question types you want. Give it a student's story draft and it asks the questions a good writing teacher would, without ever suggesting plot. Powered by [MIST-QG-Instruct-1.0](https://huggingface.co/olaverse/MIST-QG-Instruct-1.0).
+
+```python
+r = call("/v1/questions/exam", {
+    "source": "Photosynthesis is the process by which green plants use light energy to make glucose...",
+    "subject": "Biology", "type": "mcq", "n": 5, "difficulty": "mixed"})
+for item in r["items"]:
+    print(item["question"], item["options"], item["answer"])
+```
+
+<Aside type="tip">
+Looking for questions to train or test a search or RAG system? Use [Question generation](/api/questions/) instead: it writes the questions a passage answers, in 324 languages, at a lower price.
+</Aside>
+
+## Exam items
+
+`POST /v1/questions/exam`
+
+| Field | Default | Notes |
+| --- | --- | --- |
+| `source` | required | The teaching material: a textbook page, lesson notes, an article or a whole chapter. 1 to 200,000 characters. See [Long sources](#long-sources). |
+| `subject` | `"General"` | The school subject, such as `"Biology"` or `"History"`. |
+| `type` | `"mcq"` | `mcq` (multiple choice), `true_false`, `fill_gap`, `short_answer` (with marking points) or `questions` (open questions). |
+| `n` | `5` | How many items: 1 to 50. |
+| `options` | `4` | Options per multiple-choice item: 3 to 5. |
+| `difficulty` | `"mixed"` | `easy`, `medium`, `hard` or `mixed`. |
+| `style` | `"mix"` | Stem style for multiple choice: `mix`, `completion` (unfinished sentences), `direct` (direct questions), `negative` ("which is NOT…") or `application` (a new situation or calculation). |
+| `language` | `"eng"` | The items' language, as a code or English name: `fra`, `fr` or `French`. See [Languages](#languages). |
+| `revision_passage` | `false` | First write a 100 to 180 word revision passage in the items' language that teaches the same ideas, then the items about it. Up to 5 items, from a source of up to 3,500 characters. |
+
+```json
+{"model": "mist-qg-instruct-1.0", "suitable": true, "language": "eng", "warnings": [],
+ "items": [{"question": "Which gas do plants take in for photosynthesis?",
+            "working": "Photosynthesis uses carbon dioxide and water to make glucose and oxygen.",
+            "options": ["Oxygen", "Carbon dioxide", "Nitrogen", "Hydrogen"], "answer": "B",
+            "explanation": "Plants take in carbon dioxide through their stomata...", "difficulty": "easy"}],
+ "usage": {"input_tokens": 512, "output_tokens": 840}}
+```
+
+Each item type has its own fields:
+
+| `type` | Fields |
+| --- | --- |
+| `mcq` | `question`, `working`, `options`, `answer` (a letter: `"A"` is the first option), `explanation`, `difficulty` |
+| `true_false` | `statement`, `working`, `answer` (`true` or `false`), `explanation`, `difficulty` |
+| `fill_gap` | `sentence` (with `____`), `answer`, `also_accept`, `explanation`, `difficulty` |
+| `short_answer` | `question`, `model_answer`, `marking_points`, `difficulty` |
+| `questions` | `question` |
+
+`suitable` is `false`, with no items, when the source contains no school knowledge to test, such as an advert or a page of course instructions. Items stand alone: they never mention "the passage", so students can answer them without seeing the source.
+
+## Lesson quizzes
+
+`POST /v1/questions/quiz`
+
+Describe the lesson, and say how many of each question type you want.
+
+```python
+r = call("/v1/questions/quiz", {
+    "lesson": {
+        "title": "Photosynthesis",
+        "subject": "Science", "key_stage": "KS3",
+        "outcome": "I can describe how plants make their own food.",
+        "key_learning_points": ["Plants make glucose from carbon dioxide and water using light energy."],
+        "misconceptions": [{"misconception": "Plants get their food from the soil.",
+                            "correct_idea": "Plants make their own food by photosynthesis."}],
+        "keywords": [{"keyword": "chlorophyll", "description": "the green pigment that absorbs light"}]},
+    "quiz": "exit",
+    "items": {"mcq": 4, "match": 1, "short_answer": 1}})
+```
+
+| Field | Default | Notes |
+| --- | --- | --- |
+| `lesson.title`, `lesson.subject` | required | |
+| `lesson.key_stage` | | Optional, such as `KS3` or a year group. |
+| `lesson.outcome` | | What pupils can do after the lesson. |
+| `lesson.key_learning_points` | `[]` | The ideas the quiz should check. |
+| `lesson.misconceptions` | `[]` | `{"misconception", "correct_idea"}` objects or plain strings. Distractors draw on them. |
+| `lesson.keywords` | `[]` | `{"keyword", "description"}` objects or plain strings. |
+| `lesson.prior_knowledge` | `[]` | What pupils should already know: used by starter quizzes. |
+| `quiz` | `"exit"` | `exit` checks what pupils learned; `starter` checks the prior knowledge they need. |
+| `items` | `{"mcq": 4, "short_answer": 1, "match": 1}` | How many of each type, 1 to 12 in all: `mcq`, `mcq_multi` (more than one correct answer), `fill_gap`, `short_answer`, `match` and `order`. |
+
+The response is `{"model", "quiz", "items": [...], "usage"}`. Every item has a `type` field: `mcq` has `options` and `answer`, `mcq_multi` has `options` and `answers`, `fill_gap` has `sentence`, `answer` and `also_accept`, `short_answer` has `model_answer` and `marking_points`, `match` has `pairs` (`[left, right]`), and `order` has `in_order`. Quizzes are written in English with British spelling.
+
+## Writing feedback
+
+`POST /v1/questions/coach`
+
+Open questions about a student's story draft that help them improve it themselves. A question only points at something the draft already says: it never suggests an event, motive, feeling or detail, so the story stays the student's own.
+
+```python
+r = call("/v1/questions/coach", {
+    "draft": "Amara found a key under the bridge. She took it home and went to bed.",
+    "language": "eng", "age": "11-12"})
+for q in r["questions"]:
+    print(q["focus"], q["question"])
+```
+
+| Field | Default | Notes |
+| --- | --- | --- |
+| `draft` | required | The student's draft, up to 12,000 characters. |
+| `language` | `"eng"` | The questions' language. |
+| `age` | `"11-12"` | `9-10`, `11-12`, `13-14` or `15-17`. |
+| `n` | `6` | How many questions: 3 to 8. |
+| `diagnosis` | `true` | Also judge the draft's goal, obstacle and cause and effect, each with evidence quoted from it and a status (`clear` or `weak`). The questions focus on the weak parts. |
+
+```json
+{"model": "mist-qg-instruct-1.0", "language": "eng", "warnings": [],
+ "diagnosis": {"goal": {"evidence": "She took it home", "status": "weak"},
+               "obstacle": {"evidence": "", "status": "weak"},
+               "cause_effect": {"evidence": "found a key ... went to bed", "status": "weak"}},
+ "questions": [{"focus": "goal", "question": "What does Amara hope the key will open?"}, "..."],
+ "usage": {"input_tokens": 410, "output_tokens": 260}}
+```
+
+## Languages
+
+Exam items and writing feedback can be written in 34 languages. The model is strongest in **English**, and works well in French, Spanish, Portuguese, Swedish, Italian, German, Dutch, Russian, Ukrainian, Turkish, Arabic, Persian, Indonesian, Vietnamese, Chinese, Japanese, Korean, Afrikaans and Nigerian Pidgin.
+
+Polish, Hindi, Bengali, Urdu, Thai, Tamil, Telugu, Swahili, Amharic, Hausa, Yoruba, Igbo, Zulu and Somali are accepted but not yet recommended: the response carries a warning, and a speaker of the language should review the output.
+
+## Pricing and limits
+
+Billed per token at <Price model="mist-qg-instruct-1.0" />. A typical request for 5 multiple-choice items on a 2,000-character source reads about 900 tokens and writes about 900. Answers that come back as invalid JSON, or that are too long to finish, return an error and aren't charged.
+
+- The model writes up to 5 exam items a call. Larger requests are written in parallel calls and repeated items are removed; `warnings` says when fewer items come back than you asked for.
+- Lessons and drafts can be up to 12,000 characters.
+- These endpoints use your own API key. They aren't part of the RapidAPI plans.
+
+The model is also on [`/v1/chat/completions`](/get-started/compatibility/) as `mist-qg-instruct-1.0`, for clients that send their own prompts. The model card has the prompts it was trained on.
+
+### Long sources
+
+The model writes its best items from a page or two of text: about 3,500 characters, the length it was trained on. A longer source is split into sections of about that size, at paragraph breaks, and each section is sent separately. The items come back in the order of the source.
+
+- With at least as many items as sections, every section gets items.
+- With fewer items than sections, the items come from sections spread evenly through the source, one each. `warnings` says how many sections there were. Ask for that many items to cover all of them.
+- You pay for the tokens of each section that's sent. Covering every section of a 40,000-character chapter costs about 12 times as much as one page.
+- If a section's call fails, the other items still come back and that call isn't charged.

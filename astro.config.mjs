@@ -52,6 +52,7 @@ export default defineConfig({
 						{ label: 'Language identification', slug: 'api/language-id' },
 						{ label: 'Diacritic restoration', slug: 'api/diacritics' },
 						{ label: 'Question generation', slug: 'api/questions' },
+						{ label: 'Exam questions & quizzes', slug: 'api/exam-questions' },
 					],
 				},
 				{
