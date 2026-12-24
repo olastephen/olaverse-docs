@@ -38,10 +38,12 @@ Looking for questions to train or test a search or RAG system? Use [Question gen
 | `difficulty` | `"mixed"` | `easy`, `medium`, `hard` or `mixed`. |
 | `style` | `"mix"` | Stem style for multiple choice: `mix`, `completion` (unfinished sentences), `direct` (direct questions), `negative` ("which is NOT…") or `application` (a new situation or calculation). |
 | `language` | `"eng"` | The items' language, as a code or English name: `fra`, `fr` or `French`. See [Languages](#languages). |
-| `revision_passage` | `false` | First write a 100 to 180 word revision passage in the items' language that teaches the same ideas, then the items about it. Up to 5 items, from a source of up to 3,500 characters. |
+| `revision_passage` | `false` | First write a 100 to 180 word revision passage in the items' language that teaches the same ideas, then the items about it. Up to 5 items, from a source of up to 3,500 characters. The passage is new text written by the model: check it against the source, and check that students can answer every item from it, before they revise from it. |
+| `check` | `true` | Check multiple-choice and true/false items against the source and replace the ones that fail. Free. See [Answer check](#answer-check). |
+| `working` | `true` | Include each item's `working`: the reasoning behind the answer, for teachers checking items. Set `false` to leave it out of what you show students. |
 
 ```json
-{"model": "mist-qg-instruct-1.0", "suitable": true, "language": "eng", "warnings": [],
+{"model": "mist-qg-instruct-1.0", "suitable": true, "language": "eng", "language_name": "English", "warnings": [],
  "items": [{"question": "Which gas do plants take in for photosynthesis?",
             "working": "Photosynthesis uses carbon dioxide and water to make glucose and oxygen.",
             "options": ["Oxygen", "Carbon dioxide", "Nitrogen", "Hydrogen"], "answer": "B",
@@ -58,6 +60,8 @@ Each item type has its own fields:
 | `fill_gap` | `sentence` (with `____`), `answer`, `also_accept`, `explanation`, `difficulty` |
 | `short_answer` | `question`, `model_answer`, `marking_points`, `difficulty` |
 | `questions` | `question` |
+
+`difficulty` is what the student must do: recalling a fact is `easy`, explaining why or how is `medium`, applying an idea to a new situation is `hard`.
 
 `suitable` is `false`, with no items, when the source contains no school knowledge to test, such as an advert or a page of course instructions. Items stand alone: they never mention "the passage", so students can answer them without seeing the source.
 
@@ -93,8 +97,36 @@ r = call("/v1/questions/quiz", {
 | `quiz` | `"exit"` | `exit` checks what pupils learned; `starter` checks the prior knowledge they need. |
 | `items` | `{"mcq": 4, "short_answer": 1, "match": 1}` | How many of each type, 1 to 12 in all: `mcq`, `mcq_multi` (more than one correct answer), `fill_gap`, `short_answer`, `match` and `order`. |
 | `language` | `"eng"` | The quiz's language, as a code or English name: `fra`, `fr` or `French`. The lesson can be written in any language. See [Languages](#languages). |
+| `check` | `true` | Check multiple-choice items against the lesson and replace the ones that fail. Free. See [Answer check](#answer-check). |
+| `explanations` | `false` | Add an `explanation` to each `mcq`, `mcq_multi` and `fill_gap` item: one sentence, for the pupil, on why the right answer is right. |
 
-The response is `{"model", "quiz", "language", "items": [...], "warnings", "usage"}`. Every item has a `type` field: `mcq` has `options` and `answer`, `mcq_multi` has `options` and `answers`, `fill_gap` has `sentence`, `answer` and `also_accept`, `short_answer` has `model_answer` and `marking_points`, `match` has `pairs` (`[left, right]`), and `order` has `in_order`. Quizzes are written in English with British spelling.
+The response is `{"model", "quiz", "language", "language_name", "items": [...], "warnings", "usage"}`. Every item has a `type` field: `mcq` has `options` and `answer`, `mcq_multi` has `options` and `answers`, `fill_gap` has `sentence` (the gap is `____`), `answer` and `also_accept`, `short_answer` has `question`, `model_answer` and two or three `marking_points`, `match` has `pairs` (`[left, right]`, the answer key) and `right_shuffled` (the right-hand column in a mixed order, to show pupils), and `order` has `in_order`. English quizzes use British spelling.
+
+When the lesson has misconceptions, an exit quiz tests them: the right answer is the correct idea and the wrong options include the misconception.
+
+### Showing items to students
+
+- Text is plain, not Markdown. A word the model stressed, such as **NOT**, is listed in the item's `emphasis` field, for you to show in bold if you like.
+- Multiple-choice options come in a random order, so the right answer is not always in the same place; the same item always has the same order. `answer` follows the order given.
+- `match` answers come paired, as the key. Show pupils `right_shuffled` instead.
+
+### Answer check
+
+A question can come straight from the source and still have two right answers. So a second model, [PurpleMIST-Mini-2.0](/api/decisions/), reads the source and judges every option on its own, without seeing the answer key. An item with a second right answer, or a key the source doesn't support, is removed and one replacement is tried. The check is on by default and free: its tokens and the replacements aren't charged.
+
+`check` in the response says what happened:
+
+```json
+"check": {"checked": 5, "skipped": 0, "doubts": [],
+          "removed": [{"question": "Which of these is NOT a product of photosynthesis?", "reason": "\"water\" is also a right answer"}]}
+```
+
+- It covers `mcq`, `mcq_multi` and `true_false` items. Other types aren't checked.
+- It reads, it doesn't calculate: multiple-choice items whose answer has to be worked out aren't checked, and nor are "which is NOT" items in languages other than English. `skipped` counts them; check those yourself.
+- If a replacement fails too, you get fewer items and a warning.
+- In Afrikaans, Amharic, Bengali, Hausa, Igbo, Nigerian Pidgin, Persian, Somali, Swahili, Tamil, Telugu, Thai, Urdu, Yorùbá and isiZulu it removes nothing, and lists the items it's unsure about in `doubts`.
+- It catches most broken items, not all: 22 of 24 in our test of 61 questions, with 1 good question of 37 removed. Read items through before students see them.
+- Set `check` to `false` for a faster answer with every item as written.
 
 ## Writing feedback
 
@@ -120,7 +152,7 @@ for q in r["questions"]:
 | `bank` | `false` | `true` to choose every question from the built-in question bank (English), or your own bank as a list. See [Question bank](#question-bank). |
 
 ```json
-{"model": "mist-qg-instruct-1.0", "language": "eng", "warnings": [],
+{"model": "mist-qg-instruct-1.0", "language": "eng", "language_name": "English", "warnings": [],
  "diagnosis": {"goal": {"evidence": "She took it home", "status": "weak"},
                "obstacle": {"evidence": "", "status": "weak"},
                "cause_effect": {"evidence": "found a key ... went to bed", "status": "weak"}},
@@ -133,26 +165,30 @@ for q in r["questions"]:
 With `bank`, the model never writes a question. It judges the draft, then picks questions from a bank by ID and fills their slots with short phrases copied word for word from the draft. Every question a student sees is one from the bank, so the tool can't suggest plot or slip into its own wording.
 
 - Each of the three areas gets its own question: two for a weak area, one for a clear one, so a draft gets 3 to 6 questions.
+- Each question is marked `weak` or `clear` with `when`, and an area only gets questions marked with its status. A weak area gets questions about what's missing ("What could make it harder for Amara to get what she wants?"); a clear area gets questions that go deeper into what's already there ("Why does it matter so much to Amara?"), never ones that ask for what the draft already says. A question with no `when` is used only when the bank has none marked for that status.
+- The model calls cause and effect weak too often, so the API checks: in English, Swedish, German, French, Spanish, Portuguese, Italian and Dutch, a draft with enough words that link one event to the next ("because", "so", "eftersom"…) counts as clear. `bank.adjusted` then lists `cause_effect`, and the diagnosis keeps the model's own call as `model_status`.
+- A weak cause-and-effect question never quotes a sentence that already says why ("…blurry, because he was laughing").
 - A slot whose phrase isn't in the draft, or a question picked twice, is dropped. If an area is left with none, a question for it that needs no phrase is added. `bank` in the response lists what was dropped and added.
-- Stories told as "I" get the `you` wording of each question ("What do you want most in this story?").
-- A question can be marked for one status with `when`. A weak area gets questions about what's missing ("What could make it harder for Amara to get what she wants?"), never ones that assume it's there ("What stands in Amara's way?"). A clear area gets questions that go deeper into what works.
+- In a story told as "I", the narrator isn't always the student. The built-in bank then says "the narrator" ("Why does it matter so much to the narrator?"); in your own bank, give that wording as `first_person`.
 
-`bank: true` uses the built-in English bank of 46 questions. To use your own, in any language, send a list:
+`bank: true` uses the built-in English bank of 48 questions. To use your own, in any language, send a list:
 
 ```json
-{"draft": "…", "language": "Swedish", "bank": [
-  {"id": "G-01", "focus": "goal", "question": "Vad vill {character} mest av allt?", "you": "Vad vill du mest av allt?"},
-  {"id": "O-01", "focus": "obstacle", "when": "clear", "question": "Vad står i vägen för {character}?", "you": "Vad står i vägen för dig?"},
-  {"id": "O-02", "focus": "obstacle", "when": "weak", "question": "Vad skulle kunna göra det svårare för {character}?", "you": "Vad skulle kunna göra det svårare för dig?"},
-  {"id": "C-01", "focus": "cause_effect", "question": "Där du skrev \"{quote}\", vad fick det att hända?"}
+{"draft": "…", "language": "sv", "bank": [
+  {"id": "M-01", "focus": "goal", "when": "weak", "question": "Vad vill {character} mest av allt i berättelsen?", "first_person": "Vad vill jag-personen mest av allt i berättelsen?"},
+  {"id": "M-02", "focus": "goal", "when": "clear", "question": "Varför är det så viktigt för {character}?", "first_person": "Varför är det så viktigt för jag-personen?"},
+  {"id": "H-01", "focus": "obstacle", "when": "clear", "question": "Varför kan inte {character} bara ta sig förbi det som står i vägen?", "first_person": "Varför kan inte jag-personen bara ta sig förbi det som står i vägen?"},
+  {"id": "H-02", "focus": "obstacle", "when": "weak", "question": "Vad skulle kunna göra det svårare för {character} att få det hen vill?", "first_person": "Vad skulle kunna göra det svårare för jag-personen att få det hen vill?"},
+  {"id": "O-01", "focus": "cause_effect", "when": "weak", "question": "Där du skrev \"{quote}\", vad fick det att hända?"},
+  {"id": "O-03", "focus": "cause_effect", "when": "clear", "question": "Hur leder det som händer i början fram till slutet i din berättelse?"}
 ]}
 ```
 
-A bank needs 3 to 90 questions with different IDs, covering `goal`, `obstacle` and `cause_effect`. The slots are `{character}` (the main character's name from the draft), and `{quote}`, `{event_a}` and `{event_b}` (phrases of up to 15 words from the draft); put phrase slots in quotation marks so the sentence stays grammatical whatever is copied. `when` is `weak`, `clear` or left out for either; each area needs a question for each status. Each question in the response has its bank `id`.
+A bank needs 3 to 90 questions with different IDs, covering `goal`, `obstacle` and `cause_effect`, with a question for each status in each area. The slots are `{character}` (the main character's name from the draft), and `{quote}`, `{event_a}` and `{event_b}` (phrases of up to 15 words from the draft); put phrase slots in quotation marks so the sentence stays grammatical whatever is copied. `first_person` was called `you`, which still works. Each question in the response has its bank `id`.
 
 ## Languages
 
-Exam items, quizzes and writing feedback can be written in 34 languages. The model is strongest in **English**, and works well in French, Spanish, Portuguese, Swedish, Italian, German, Dutch, Russian, Ukrainian, Turkish, Arabic, Persian, Indonesian, Vietnamese, Chinese, Japanese, Korean, Afrikaans and Nigerian Pidgin.
+Exam items, quizzes and writing feedback can be written in 34 languages. The model is strongest in **English**, and works well in French, Spanish, Portuguese, Swedish, Italian, German, Dutch, Russian, Ukrainian, Turkish, Arabic, Persian, Indonesian, Vietnamese, Chinese, Japanese, Korean, Afrikaans and Nigerian Pidgin. Send a language as an ISO 639-3 code (`swe`), a two-letter code (`sv`) or its English name (`Swedish`); responses give the ISO 639-3 code as `language` and the name as `language_name`, as Language ID does.
 
 Polish, Hindi, Bengali, Urdu, Thai, Tamil, Telugu, Swahili, Amharic, Hausa, Yoruba, Igbo, Zulu and Somali are accepted but not yet recommended: the response carries a warning, and a speaker of the language should review the output.
 
