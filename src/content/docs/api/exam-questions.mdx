@@ -168,7 +168,7 @@ With `bank`, the model never writes a question. It judges the draft, then picks 
 
 - Each of the three areas gets its own question: two for a weak area, one for a clear one, so a draft gets 3 to 6 questions.
 - Each question is marked `weak` or `clear` with `when`, and an area only gets questions marked with its status. A weak area gets questions about what's missing ("What could make it harder for Amara to get what she wants?"); a clear area gets questions that go deeper into what's already there ("Why does it matter so much to Amara?"), never ones that ask for what the draft already says. A question with no `when` is used only when the bank has none marked for that status.
-- The model calls cause and effect weak too often, so the API checks: in English, Swedish, German, French, Spanish, Portuguese, Italian and Dutch, a draft with enough words that link one event to the next ("because", "so", "eftersom"…) counts as clear. `bank.adjusted` then lists `cause_effect`, and the diagnosis keeps the model's own call as `model_status`.
+- Cause and effect gets a second opinion, because the model calls it weak too often. [PurpleMIST-Mini-2.0](/api/decisions/) reads the whole draft and each pair of neighbouring sentences, and its verdict is the one used. When it finds a place where a step is missing ("He thought about giving up. Then he swam to the finish."), a question quotes that place. If it disagrees with the model, `bank.adjusted` lists `cause_effect` and the diagnosis keeps the model's own call as `model_status`. It's free. In the languages listed under [Answer check](#answer-check) as removing nothing, the model's own call is used.
 - A weak cause-and-effect question never quotes a sentence that already says why ("…blurry, because he was laughing").
 - A slot whose phrase isn't in the draft, or a question picked twice, is dropped. If an area is left with none, a question for it that needs no phrase is added. `bank` in the response lists what was dropped and added.
 - In a story told as "I", the narrator isn't always the student. The built-in bank then says "the narrator" ("Why does it matter so much to the narrator?"); in your own bank, give that wording as `first_person`.
@@ -178,8 +178,8 @@ With `bank`, the model never writes a question. It judges the draft, then picks 
 ```json
 {"draft": "…", "language": "sv", "bank": [
   {"id": "M-01", "focus": "goal", "when": "weak", "question": "Vad vill {character} mest av allt i berättelsen?", "first_person": "Vad vill jag-personen mest av allt i berättelsen?"},
-  {"id": "M-02", "focus": "goal", "when": "clear", "question": "Varför är det så viktigt för {character}?", "first_person": "Varför är det så viktigt för jag-personen?"},
-  {"id": "H-01", "focus": "obstacle", "when": "clear", "question": "Varför kan inte {character} bara ta sig förbi det som står i vägen?", "first_person": "Varför kan inte jag-personen bara ta sig förbi det som står i vägen?"},
+  {"id": "M-02", "focus": "goal", "when": "clear", "question": "Varför är det så viktigt för {character} att få det hen vill?", "first_person": "Varför är det så viktigt för jag-personen att få det hen vill?"},
+  {"id": "H-01", "focus": "obstacle", "when": "clear", "question": "Vad är det svåraste för {character} i berättelsen, och varför?", "first_person": "Vad är det svåraste för jag-personen i berättelsen, och varför?"},
   {"id": "H-02", "focus": "obstacle", "when": "weak", "question": "Vad skulle kunna göra det svårare för {character} att få det hen vill?", "first_person": "Vad skulle kunna göra det svårare för jag-personen att få det hen vill?"},
   {"id": "O-01", "focus": "cause_effect", "when": "weak", "question": "Där du skrev \"{quote}\", vad fick det att hända?"},
   {"id": "O-03", "focus": "cause_effect", "when": "clear", "question": "Hur leder det som händer i början fram till slutet i din berättelse?"}
