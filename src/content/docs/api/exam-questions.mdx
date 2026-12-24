@@ -112,7 +112,7 @@ When the lesson has misconceptions, an exit quiz gives each one a question of it
 
 ### Answer check
 
-A question can come straight from the source and still have two right answers. So a second model, [PurpleMIST-Mini-2.0](/api/decisions/), reads the source and judges every option, matching pair and model answer on its own, without being told which option is the key. An item with a second right answer, or an answer the source doesn't support, is removed and one replacement is tried. When the right option is clearly the longest, the options are rewritten at a similar length and checked again. The check is on by default and free: its tokens and the replacements aren't charged.
+A question can come straight from the source and still have two right answers. So a second model, [PurpleMIST-Mini-2.0](/api/decisions/), reads the source and judges every option, matching pair and model answer on its own, without being told which option is the key. An item with a second right answer, or an answer the source doesn't support, is removed and one replacement is tried. When the right option is clearly the longest, the options are rewritten at a similar length and checked again. The check is on by default and free: its tokens and the replacements aren't charged. It makes the response slower, most of all when questions have to be replaced.
 
 `check` in the response says what happened:
 
