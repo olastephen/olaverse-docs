@@ -102,7 +102,7 @@ r = call("/v1/questions/quiz", {
 
 The response is `{"model", "quiz", "language", "language_name", "items": [...], "warnings", "usage"}`. Every item has a `type` field: `mcq` has `options` and `answer`, `mcq_multi` has `options` and `answers`, `fill_gap` has `sentence` (the gap is `____`), `answer` and `also_accept`, `short_answer` has `question`, `model_answer` and two or three `marking_points`, `match` has `pairs` (`[left, right]`, the answer key) and `right_shuffled` (the right-hand column in a mixed order, to show pupils), and `order` has `in_order`. English quizzes use British spelling.
 
-When the lesson has misconceptions, an exit quiz tests them: the right answer is the correct idea and the wrong options include the misconception.
+When the lesson has misconceptions, an exit quiz gives each one a question of its own, as far as the `mcq` and `short_answer` items you ask for go: the right answer is the correct idea, and in multiple choice a wrong option is the misconception. `warnings` says when there are more misconceptions than items. The lesson is charged once, however many misconceptions it has.
 
 ### Showing items to students
 
@@ -112,21 +112,23 @@ When the lesson has misconceptions, an exit quiz tests them: the right answer is
 
 ### Answer check
 
-A question can come straight from the source and still have two right answers. So a second model, [PurpleMIST-Mini-2.0](/api/decisions/), reads the source and judges every option on its own, without seeing the answer key. An item with a second right answer, or a key the source doesn't support, is removed and one replacement is tried. The check is on by default and free: its tokens and the replacements aren't charged.
+A question can come straight from the source and still have two right answers. So a second model, [PurpleMIST-Mini-2.0](/api/decisions/), reads the source and judges every option, matching pair and model answer on its own, without being told which option is the key. An item with a second right answer, or an answer the source doesn't support, is removed and one replacement is tried. When the right option is clearly the longest, the options are rewritten at a similar length and checked again. The check is on by default and free: its tokens and the replacements aren't charged.
 
 `check` in the response says what happened:
 
 ```json
-"check": {"checked": 5, "skipped": 0, "doubts": [],
+"check": {"checked": 6, "skipped": 1, "skipped_types": {"fill_gap": 1}, "doubts": [],
           "removed": [{"question": "Which of these is NOT a product of photosynthesis?", "reason": "\"water\" is also a right answer"}]}
 ```
 
-- It covers `mcq`, `mcq_multi` and `true_false` items. Other types aren't checked.
-- It reads, it doesn't calculate: multiple-choice items whose answer has to be worked out aren't checked, and nor are "which is NOT" items in languages other than English. `skipped` counts them; check those yourself.
+- It covers `mcq`, `mcq_multi`, `true_false`, `match` and `short_answer` items. `fill_gap` and `order` items aren't checked.
+- It reads, it doesn't calculate: items whose answer has to be worked out aren't checked, and nor are "which is NOT" items in languages other than English. `skipped` counts the returned items that weren't checked and `skipped_types` says which types they are; check those yourself.
+- A wrong matching pair is taken out and the rest of the item kept, if at least three pairs are left.
+- `doubts` lists items that are still included but need a look, such as a model answer that may be incomplete or has a sentence the source doesn't clearly support.
 - If a replacement fails too, you get fewer items and a warning.
-- In Afrikaans, Amharic, Bengali, Hausa, Igbo, Nigerian Pidgin, Persian, Somali, Swahili, Tamil, Telugu, Thai, Urdu, Yorùbá and isiZulu it removes nothing, and lists the items it's unsure about in `doubts`.
-- It catches most broken items, not all: 22 of 24 in our test of 61 questions, with 1 good question of 37 removed. Read items through before students see them.
-- Set `check` to `false` for a faster answer with every item as written.
+- In Afrikaans, Amharic, Bengali, Hausa, Igbo, Nigerian Pidgin, Persian, Somali, Swahili, Tamil, Telugu, Thai, Urdu, Yorùbá and isiZulu it removes nothing for a wrong answer, and lists the items it's unsure about in `doubts`.
+- It catches most broken items, not all: 22 of 24 in our test of 61 multiple-choice questions, with 1 good question of 37 removed. In smaller tests it caught all 18 wrong matching pairs of 56 and all 9 wrong model answers of 23. It can miss a true pair that goes beyond the lesson. Read items through before students see them.
+- Set `check` to `false` for a faster answer without the check.
 
 ## Writing feedback
 
