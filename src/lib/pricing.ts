@@ -26,6 +26,7 @@ export const DEFAULT_PRICES: PriceTable = {
 	'diacnet-2.0': { unit: 'characters', price: 1.0, per: 1_000_000 },
 	'diacnet-mini-2.0': { unit: 'characters', price: 0.6, per: 1_000_000 },
 	'diactag-2.0': { unit: 'characters', price: 0.2, per: 1_000_000 },
+	'mist-tts-mini-1.0': { unit: 'characters', price: 10, per: 1_000_000 },
 };
 
 /** The models behind each capability, for "from …" labels. */
@@ -34,6 +35,7 @@ export const CAPABILITY_MODELS: Record<string, string[]> = {
 	extract: ['mist-extract-1.0'],
 	'language-id': ['lid-neural-608', 'lid-lite-608'],
 	diacritize: ['diacnet-2.0', 'diacnet-mini-2.0', 'diactag-2.0'],
+	speech: ['mist-tts-mini-1.0'],
 	questions: ['mist-qg-1.1'],
 	'questions-instruct': ['mist-qg-instruct-1.0'],
 };

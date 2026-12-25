@@ -24,6 +24,7 @@ Prices are in US dollars. Each model is charged in the unit that fits what it do
 | `diacnet-2.0` | `/v1/diacritize` | <Price model="diacnet-2.0" /> |
 | `diacnet-mini-2.0` | `/v1/diacritize` | <Price model="diacnet-mini-2.0" /> |
 | `diactag-2.0` | `/v1/diacritize` | <Price model="diactag-2.0" /> |
+| `mist-tts-mini-1.0` | `/v1/speech` | <Price model="mist-tts-mini-1.0" /> |
 
 For scale: a typical decision of about 1,900 tokens on `purplemist-mini-2.0` costs about <Price model="purplemist-mini-2.0" format="per-1000" tokens={1900} /> per 1,000 decisions, and a one-page text receipt on `mist-extract-1.0` (about 1,300 tokens in, 120 out) about $0.0015.
 
@@ -35,7 +36,7 @@ These prices are read live from [`GET /v1/models`](/reference/models/#utility-en
 
 - **Tokens.** Input tokens are everything you send the model: the state and questions, the template and document (images included), or the passage. Output tokens are what it writes. Decisions charge input only. For documents, an image token is a 32 × 32 pixel patch, and an image is at most about 1,300 tokens. Asking more decision questions about the same state adds only the questions' own tokens, because they share one pass over the state.
 - **Requests.** Each language-ID request is one text of up to 1,000 characters. In a batch, each text counts as one request.
-- **Characters.** Diacritics are charged on the characters of text you send.
+- **Characters.** Diacritics and speech are charged on the characters of text you send.
 - **Minimum per request.** Each request costs at least one unit, or 500 tokens on token-priced models.
 
 Every response carries a `usage` block with the tokens, texts or characters it was charged on.

@@ -29,6 +29,7 @@ languages.
 | Document to JSON, with per-field confidence | `POST /v1/extract` | `/v1/extract/batch` (16 documents) | `mist-extract-1.0` |
 | Language of a text (608 languages) | `POST /v1/language-id` | `/v1/language-id/batch` (256 texts) | `lid-neural-608`, `lid-lite-608` |
 | Restore diacritics and tone marks (11 languages) | `POST /v1/diacritize` | `/v1/diacritize/batch` (64 texts) | `diacnet-2.0`, `diacnet-mini-2.0`, `diactag-2.0` |
+| Text to speech (10 languages, 55 voices) | `POST /v1/speech` | | `mist-tts-mini-1.0` |
 | Search-style questions from a passage (25 languages) | `POST /v1/questions/generate` | `/v1/questions/generate/batch` (64 passages) | `mist-qg-1.5b` |
 
 OpenAI-compatible clients can use `POST /v1/chat/completions` (question generation and extraction models), and System One
@@ -87,6 +88,9 @@ clients `POST /v1/systemone` (decisions), with base URL `https://api.olaverselab
 - `POST /v1/diacritize` `{"text": "se eranko naa si gbo o?", "language": "yor"}` returns `{"text": "ṣé ẹranko náà sì gbọ́ ọ?"}`.
   `language`: `yor`, `ibo`, `hau`, `vie`, `pol`, `tur`, `por`, `spa`, `fra`, `ita`, `ara`, or `auto`. `diactag-2.0` is
   cheapest and never changes a letter.
+- `POST /v1/speech` `{"text": "Ẹ káàárọ̀, ṣé dáadáa ni?", "language": "yor", "voice": "yetunde"}` returns `audio` (base64 MP3, or
+  WAV with `"format": "wav"`). `language`: `yor`, `hau`, `ibo`, `pcm`, `ewe`, `aka`, `swa`, `lug`, `kin`, `eng`. Voices are
+  listed on `GET /v1/models`. Up to 2,000 characters; write numbers as words.
 - `POST /v1/questions/generate` `{"passage": "...", "n": 3, "language": "yor"}` returns `questions`, always in the
   passage's own language (it does not translate). Set `language` to the passage's language; detect it with
   `/v1/language-id` if unknown.

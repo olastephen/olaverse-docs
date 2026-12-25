@@ -1,0 +1,113 @@
+---
+title: Text to speech
+description: Read text aloud in ten languages, in 55 built-in voices.
+---
+
+import Price from '../../../components/Price.astro';
+
+<div class="ola-endpoint">
+	<code>POST /v1/speech</code><code><Price model="speech" format="from" /></code>
+</div>
+
+Turns text into speech in Yorùbá, Hausa, Igbo, Nigerian Pidgin, Ewe, Akan (Twi), Swahili, Luganda, Kinyarwanda and English, with [MIST-TTS-Mini-1.0](https://huggingface.co/olaverse/MIST-TTS-Mini-1.0).
+
+```python
+import base64
+
+r = call("/v1/speech", {"text": "Ẹ káàárọ̀, ṣé dáadáa ni?", "language": "yor", "voice": "yetunde"})
+with open("hello.mp3", "wb") as f:
+    f.write(base64.b64decode(r["audio"]))
+```
+
+## Request
+
+| Field | Default | Notes |
+| --- | --- | --- |
+| `text` | required | Up to 2,000 characters. Send longer text in several calls. |
+| `language` | the voice's own | A code from the table below, or its 2-letter code (`yo`, `ha`, `sw`…). |
+| `voice` | the language's first | A voice from the table below. |
+| `format` | `mp3` | `mp3` or `wav`. |
+| `temperature` | `0.3` | 0 to 1. Higher is livelier and less exact. |
+
+Give a `language`, a `voice` or both.
+
+## Voices
+
+The first voice of each language is its default. The descriptions are suggestions: any voice can read any text.
+
+| Language | `language` | `voice` | Sounds like |
+| --- | --- | --- | --- |
+| Yorùbá | `yor` | `yetunde` | Bright and lively, for radio and adverts |
+| Yorùbá | `yor` | `folake` | High and unhurried, for bedtime stories |
+| Yorùbá | `yor` | `kunle` | Deep and even, for reading the newspaper |
+| Yorùbá | `yor` | `femi` | Low and brisk, for news headlines |
+| Yorùbá | `yor` | `tunde` | Deep and slow, for audiobooks |
+| Yorùbá | `yor` | `segun` | Deep and expressive, for folk tales |
+| Hausa | `hau` | `zainab` | Bright and quick, for adverts and promos |
+| Hausa | `hau` | `hadiza` | High and unhurried, for health advice |
+| Hausa | `hau` | `sani` | Expressive and unhurried, for folk tales |
+| Hausa | `hau` | `musa` | Lively and quick, for match commentary |
+| Hausa | `hau` | `ibrahim` | Low and steady, for reading the newspaper |
+| Igbo | `ibo` | `adaeze` | Measured and clear, for lessons |
+| Igbo | `ibo` | `kelechi` | Light and brisk, for announcements |
+| Igbo | `ibo` | `emeka` | Slow and expressive, for folk tales |
+| Igbo | `ibo` | `chidi` | Low and very quick, for news headlines |
+| Igbo | `ibo` | `obinna` | Slow with long pauses, for dictation |
+| Igbo | `ibo` | `ikenna` | Even and steady, for reading the newspaper |
+| Nigerian Pidgin | `pcm` | `blessing` | Lively and quick, for radio chat |
+| Nigerian Pidgin | `pcm` | `ese` | Unhurried and lively, for storytelling |
+| Nigerian Pidgin | `pcm` | `efe` | Even and easy to follow, for customer service |
+| Nigerian Pidgin | `pcm` | `tega` | Low and quick, for sports updates |
+| Nigerian Pidgin | `pcm` | `ovie` | Deep and steady, for reading the newspaper |
+| Nigerian Pidgin | `pcm` | `timi` | Very deep, for documentaries |
+| Ewe | `ewe` | `abla` | High and even, for lessons |
+| Ewe | `ewe` | `esinam` | Very high and lively, for children's stories |
+| Ewe | `ewe` | `selom` | Unhurried, with pauses, for audiobooks |
+| Ewe | `ewe` | `kodzo` | Low and even, for reading the newspaper |
+| Akan (Twi) | `aka` | `akosua` | Very high and unhurried, for children's stories |
+| Akan (Twi) | `aka` | `abena` | Lively and quick, for adverts and promos |
+| Akan (Twi) | `aka` | `kwabena` | Steady and brisk, for reading the newspaper |
+| Akan (Twi) | `aka` | `kofi` | Mid-toned and unhurried, for audiobooks |
+| Swahili | `swa` | `amina` | Bright and even, for customer service |
+| Swahili | `swa` | `neema` | High and very steady, for reading the newspaper |
+| Swahili | `swa` | `rehema` | Mid-toned and steady, for lessons |
+| Swahili | `swa` | `zuri` | Lively and brisk, for radio |
+| Swahili | `swa` | `juma` | Deep, with pauses, for documentaries |
+| Swahili | `swa` | `baraka` | Slow and expressive, for folk tales |
+| Luganda | `lug` | `namutebi` | Even and quick, for announcements |
+| Luganda | `lug` | `nakato` | Bright and lively, for children's stories |
+| Luganda | `lug` | `nambi` | Mid-toned and steady, for customer service |
+| Luganda | `lug` | `mukasa` | Low and lively, for radio |
+| Luganda | `lug` | `kato` | Even and brisk, for news headlines |
+| Luganda | `lug` | `wasswa` | Deep and unhurried, for reading the newspaper |
+| Kinyarwanda | `kin` | `uwase` | High and lively, for storytelling |
+| Kinyarwanda | `kin` | `keza` | High and steady, for lessons |
+| Kinyarwanda | `kin` | `nshuti` | Bright and brisk, for announcements |
+| Kinyarwanda | `kin` | `mugisha` | Low and quick, for news headlines |
+| Kinyarwanda | `kin` | `shema` | Deep, quick and steady, for phone menus |
+| Kinyarwanda | `kin` | `ganza` | Deep and very even, for reading the newspaper |
+| English | `eng` | `grace` | Lively and quick, for adverts and promos |
+| English | `eng` | `emily` | Bright, with clear pauses, for phone menus |
+| English | `eng` | `morgan` | Unhurried, for audiobooks |
+| English | `eng` | `daniel` | Low and steady, for documentaries |
+| English | `eng` | `james` | Deep and even, for reading the newspaper |
+| English | `eng` | `henry` | Low and easy-going, for podcasts |
+
+[Hear every voice](https://www.olaverselab.com/models/mist-tts). `GET /v1/models` lists them too.
+
+## Response
+
+```json
+{"audio": "SUQzBAAAAAAA...", "format": "mp3", "sample_rate": 24000, "duration": 1.92,
+ "model": "mist-tts-mini-1.0", "language": "yor", "voice": "yetunde",
+ "warnings": [], "usage": {"characters": 24}}
+```
+
+`audio` is the sound file in base64, and `duration` is its length in seconds.
+
+## Getting the best results
+
+- **Yorùbá:** include the tone marks. If your text has none, restore them first with [`/v1/diacritize`](/api/diacritics/).
+- **Igbo:** leave tone marks out, as in everyday spelling.
+- **Numbers, dates and symbols:** write them as words. Text with digits is still read, with a note in `warnings`.
+- **Response time:** speech is made faster than it plays, but a long text still takes time. Send a paragraph per call to start playing sooner.

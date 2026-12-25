@@ -40,6 +40,14 @@ All Olaverse models are open-weight and published on [Hugging Face](https://hugg
 | `diacnet-mini-2.0` | Nearly the same accuracy at half the size. |
 | `diactag-2.0` | Cheapest and fastest. Never changes a letter and detects the language itself. |
 
+## Text to speech
+
+`POST /v1/speech` · [Text to speech](/api/speech/)
+
+| Model | Size | Notes |
+| --- | --- | --- |
+| [`mist-tts-mini-1.0`](https://huggingface.co/olaverse/MIST-TTS-Mini-1.0) | 89M | Ten languages and 55 built-in voices. Up to 2,000 characters a call, returned as MP3 or WAV. |
+
 ## Question generation
 
 `POST /v1/questions/generate` · [Question generation](/api/questions/)
