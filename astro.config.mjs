@@ -10,7 +10,7 @@ export default defineConfig({
 		starlight({
 			title: 'Olaverse Lab Docs',
 			description:
-				'Documentation for the Olaverse API: decisions, document extraction, language identification, diacritic restoration and question generation, built for English and African languages.',
+				'Documentation for the Olaverse API: decisions, document extraction, language identification, diacritic restoration, text to speech and question generation, built for English and African languages.',
 			logo: { src: './src/assets/logo.png', alt: 'Olaverse Lab' },
 			favicon: '/favicon.ico',
 			customCss: ['./src/styles/olaverse.css'],

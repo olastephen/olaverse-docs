@@ -5,7 +5,7 @@ description: Run multilingual decision, extraction and language models, includin
 
 import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
-Olaverse is an API for specialised, multilingual language models, built for every language, including the ones others skip. Use **Decisions** to route, flag and score messages with calibrated probabilities, **Document extraction** to turn receipts, mobile-money messages and forms into JSON, and **Language identification**, **Diacritic restoration** and **Question generation** for the text work around them. Every model is open-weight and sits behind one base URL and one API key.
+Olaverse is an API for specialised, multilingual language models, built for every language, including the ones others skip. Use **Decisions** to route, flag and score messages with calibrated probabilities, **Document extraction** to turn receipts, mobile-money messages and forms into JSON, and **Language identification**, **Diacritic restoration**, **Text to speech** and **Question generation** for the language work around them. Every model is open-weight and sits behind one base URL and one API key.
 
 <LinkCard
 	title="Quickstart: make your first call"
@@ -40,7 +40,7 @@ Olaverse is an API for specialised, multilingual language models, built for ever
 		The questions your passages answer, for training and testing search and RAG, in 324 languages and across languages.
 		[Question generation →](/api/questions/)
 	</Card>
-	<Card title="Exam questions & quizzes" icon="pencil">
+	<Card title="Exam questions & quizzes" icon="list-format">
 		Exam practice items from any teaching material, lesson quizzes in the mix you ask for, and writing feedback that never writes the story.
 		[Exam questions & quizzes →](/api/exam-questions/)
 	</Card>
@@ -58,6 +58,7 @@ Olaverse is an API for specialised, multilingual language models, built for ever
 | Document extraction | `mist-extract-1.0` (4B) | English and African languages |
 | Language identification | `lid-neural-608`, `lid-lite-608` | 608 |
 | Diacritic restoration | `diacnet-2.0`, `diacnet-mini-2.0`, `diactag-2.0` | 11 |
+| Text to speech | `mist-tts-mini-1.0` | 10 |
 | Question generation | `mist-qg-1.1` | 324 |
 
 Every model is published on [Hugging Face](https://huggingface.co/olaverse) with a model card. Call `GET /v1/models` for the live list, with each model's status, billing unit and price, or see the [model catalog](/reference/models/).
