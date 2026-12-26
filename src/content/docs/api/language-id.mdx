@@ -66,6 +66,7 @@ Things to know:
 
 - It covers about 450 of the 608 languages: [see the list](/reference/languages/?can=word-labels). For the others you still get the main language, and a warning says word labels are not available. A language named in `languages` that isn't covered returns `400`.
 - Name the languages when you know them. Without `languages`, the choice is mainly between the text's main language, English, and French for African languages, so a wrong main language carries over to the words. This matters most for close pairs such as Kinyarwanda and Kirundi, and for very short messages.
+- When you name `languages`, the main language (`language`, `confidence` and `top`) is chosen from those too, so it can differ from a call without them. On short mixed messages without `languages`, the main language can be wrong even when the words are right: go by `segments`.
 - Words are split on spaces, so languages written without spaces, such as Thai, are labelled in long pieces.
 - A text with word labels is billed at the `lid-neural-608` price, whichever `model` you choose.
 - Batch calls take up to 64 texts with `segments`.
