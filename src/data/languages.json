@@ -486,7 +486,7 @@
 	{"code": "gsw", "name": "Swiss German", "can": {"language-id": 1, "word-labels": 1, "questions": 2}},
 	{"code": "tab", "name": "Tabassaran", "can": {"language-id": 1, "word-labels": 1}},
 	{"code": "shi", "name": "Tachelhit", "can": {"language-id": 1, "word-labels": 1}},
-	{"code": "tgl", "two": "tl", "name": "Tagalog (Filipino)", "can": {"language-id": 1, "word-labels": 1, "questions": 1}},
+	{"code": "tgl", "two": "tl", "name": "Tagalog (Filipino)", "can": {"language-id": 1, "word-labels": 2, "questions": 1}},
 	{"code": "tah", "two": "ty", "name": "Tahitian", "can": {"language-id": 1, "word-labels": 1, "questions": 2}},
 	{"code": "tgk", "two": "tg", "name": "Tajik", "can": {"language-id": 1, "word-labels": 1, "questions": 1}},
 	{"code": "tly", "name": "Talysh", "can": {"language-id": 1, "word-labels": 1}},
