@@ -145,5 +145,5 @@ data: {"done": true, "duration": 3.92, "model": "mist-tts-mini-1.0", "language":
 
 - **Yorùbá:** include the tone marks. If your text has none, restore them first with [`/v1/diacritize`](/api/diacritics/).
 - **Igbo:** leave tone marks out, as in everyday spelling.
-- **Numbers, dates and symbols:** write them as words. Text with digits is still read, with a note in `warnings`.
+- **Numbers, dates and money:** read for you in English, Nigerian Pidgin, Swahili, Hausa and Igbo, and digit by digit in Yorùbá. Dates are read day first. In Ewe, Akan (Twi), Luganda and Kinyarwanda, write them as words: digits may be read wrongly, and `warnings` says so.
 - **Response time:** speech is made faster than it plays, but a long text still takes time. Set [`stream`](#streaming) to start playing after the first sentence.

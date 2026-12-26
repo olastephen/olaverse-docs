@@ -90,7 +90,7 @@ clients `POST /v1/systemone` (decisions), with base URL `https://api.olaverselab
   cheapest and never changes a letter.
 - `POST /v1/speech` `{"text": "Ẹ káàárọ̀, ṣé dáadáa ni?", "language": "yor", "voice": "yetunde"}` returns `audio` (base64 MP3, or
   WAV with `"format": "wav"`). `language`: `yor`, `hau`, `ibo`, `pcm`, `ewe`, `aka`, `swa`, `lug`, `kin`, `eng`. Voices are
-  listed on `GET /v1/models`. Up to 2,000 characters; write numbers as words. `"stream": true`
+  listed on `GET /v1/models`. Up to 2,000 characters; write numbers as words in `ewe`, `aka`, `lug` and `kin`. `"stream": true`
   sends server-sent events, one per sentence, each with its own `audio`, then one with `"done": true`.
 - `POST /v1/questions/generate` `{"passage": "...", "n": 3, "language": "yor"}` returns `questions`, always in the
   passage's own language (it does not translate). Set `language` to the passage's language; detect it with
