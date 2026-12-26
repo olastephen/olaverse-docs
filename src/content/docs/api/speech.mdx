@@ -28,6 +28,7 @@ with open("hello.mp3", "wb") as f:
 | `voice` | the language's first | A voice from the table below. |
 | `format` | `mp3` | `mp3` or `wav`. |
 | `temperature` | `0.3` | 0 to 1. Higher is livelier and less exact. |
+| `stream` | `false` | `true` sends each sentence as soon as it is spoken. See [Streaming](#streaming). |
 
 Give a `language`, a `voice` or both.
 
@@ -105,9 +106,44 @@ The first voice of each language is its default. The descriptions are suggestion
 
 `audio` is the sound file in base64, and `duration` is its length in seconds.
 
+## Streaming
+
+With `"stream": true` the audio arrives a sentence or so at a time, so playback can start while the rest is being made. The price is the same.
+
+```python
+import base64, json, requests
+
+with requests.post("https://api.olaverselab.com/v1/speech", stream=True,
+                   headers={"Authorization": f"Bearer {API_KEY}"},
+                   json={"text": text, "voice": "grace", "stream": True}) as r:
+    r.raise_for_status()
+    for line in r.iter_lines():
+        if not line:
+            continue
+        event = json.loads(line[len(b"data: "):])
+        if "audio" in event:
+            play(base64.b64decode(event["audio"]))   # your player
+        elif "error" in event:
+            raise RuntimeError(event["error"]["message"])
+```
+
+The reply is a stream of server-sent events:
+
+```
+data: {"index": 0, "text": "Good morning to all of you.", "audio": "SUQzBAAA...", "format": "mp3", "sample_rate": 24000, "duration": 1.84}
+
+data: {"index": 1, "text": "The meeting starts at noon.", "audio": "SUQzBAAA...", "format": "mp3", "sample_rate": 24000, "duration": 2.08}
+
+data: {"done": true, "duration": 3.92, "model": "mist-tts-mini-1.0", "language": "eng", "voice": "grace", "warnings": [], "usage": {"characters": 55}}
+```
+
+- Each `audio` is a complete sound file. Play them one after another: the pause between sentences is included.
+- A mistake in the request gives an ordinary error, not a stream. If something fails part-way, the last event is `{"error": {"code": 502, "message": "..."}}`.
+- The whole text is charged when the call starts, even if you stop listening.
+
 ## Getting the best results
 
 - **Yorùbá:** include the tone marks. If your text has none, restore them first with [`/v1/diacritize`](/api/diacritics/).
 - **Igbo:** leave tone marks out, as in everyday spelling.
 - **Numbers, dates and symbols:** write them as words. Text with digits is still read, with a note in `warnings`.
-- **Response time:** speech is made faster than it plays, but a long text still takes time. Send a paragraph per call to start playing sooner.
+- **Response time:** speech is made faster than it plays, but a long text still takes time. Set [`stream`](#streaming) to start playing after the first sentence.
