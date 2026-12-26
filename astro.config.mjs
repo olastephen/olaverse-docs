@@ -83,7 +83,10 @@ export default defineConfig({
 				},
 				{
 					label: 'Models',
-					items: [{ label: 'Model catalog', slug: 'reference/models' }],
+					items: [
+						{ label: 'Model catalog', slug: 'reference/models' },
+						{ label: 'Supported languages', slug: 'reference/languages' },
+					],
 				},
 				{
 					label: 'Account',

@@ -1,0 +1,33 @@
+---
+title: Supported languages
+description: Every language the Olaverse API supports, and which capability and model supports it.
+tableOfContents: false
+---
+
+import Languages from '../../../components/Languages.astro';
+
+Search for a language to see what you can do with it, or pick a capability to see its languages. The list starts with the languages our more specialised models support; **Show all** adds the rest.
+
+<Languages />
+
+- **Yes:** supported.
+- **Limited:** it works, but less reliably. Test it on your own content first. The table below says what is limited.
+- **–:** not supported, or not tested.
+
+## Models and limits
+
+| Capability | Model | Languages | What "Limited" means |
+| --- | --- | --- | --- |
+| [Decisions](/api/decisions/) | `purplemist-mini-2.0` | 19 tested. It works in many others, but its probabilities haven't been checked there. | |
+| [Document extraction](/api/extraction/) | `mist-extract-1.0` | 9 for every kind of document, 24 limited | In 14 African languages, best for the names of people, organisations, places and dates. In ten other major languages, trained on few documents. |
+| [Language identification](/api/language-id/) | `lid-neural-608`, `lid-lite-608` | 608, counting a language written in two scripts as two | |
+| [Diacritic restoration](/api/diacritics/) | `diacnet-2.0`, `diacnet-mini-2.0`, `diactag-2.0` | 11 | |
+| [Text to speech](/api/speech/) | `mist-tts-mini-1.0` | 10, with 4 to 6 voices each | |
+| [Question generation](/api/questions/) | `mist-qg-1.1` | 324 | Little training text (under 1,000 passages), so more of the questions need checking. |
+| [Exam questions & quizzes](/api/exam-questions/) | `mist-qg-instruct-1.0` | 34, strongest in English | Not yet recommended. The response carries a warning; ask a speaker of the language to review the output. |
+
+## Language codes
+
+The codes are ISO 639-3. Close variants share a row, such as Standard Arabic (`arb`) with Arabic (`ara`), so the counts in the list are a little lower than the ones above. Language identification answers with the variant's own code: `swh` for Swahili, `cmn` for Mandarin Chinese and `arb` for Standard Arabic.
+
+Where an endpoint takes a `language`, its page lists the codes it accepts.

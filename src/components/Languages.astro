@@ -1,0 +1,236 @@
+---
+// Every language and which capability supports it, with a search box. Data: src/data/languages.json, where each language
+// has 1 (supported) or 2 (limited) per capability. Codes follow the capability pages' own lists.
+import languages from '../data/languages.json';
+
+const CAPS = [
+	{ id: 'decisions', label: 'Decisions' },
+	{ id: 'extraction', label: 'Document extraction' },
+	{ id: 'language-id', label: 'Language ID' },
+	{ id: 'diacritics', label: 'Diacritics' },
+	{ id: 'speech', label: 'Text to speech' },
+	{ id: 'questions', label: 'Question generation' },
+	{ id: 'exam-questions', label: 'Exam questions' },
+];
+const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+// Shown before any search: languages that more than language ID and question generation support.
+const rows = languages.map((l) => {
+	const can = l.can as Record<string, number>;
+	return { ...l, can, main: Object.keys(can).some((c) => c !== 'language-id' && c !== 'questions') };
+});
+const main = rows.filter((r) => r.main).length;
+---
+
+<ola-languages class="not-content" data-main={main}>
+	<div class="controls">
+		<label>
+			<span>Find a language</span>
+			<input type="search" placeholder="Hausa, ha or hau" autocomplete="off" />
+		</label>
+		<label>
+			<span>Supported by</span>
+			<select>
+				<option value="">Any capability</option>
+				{CAPS.map((c) => <option value={c.id}>{c.label}</option>)}
+			</select>
+		</label>
+	</div>
+	<div class="bar">
+		<p aria-live="polite" class="count">{main} of {rows.length} languages</p>
+		<button type="button" aria-pressed="false">Show all {rows.length}</button>
+	</div>
+	<div class="scroll" tabindex="0" role="region" aria-label="Languages and capabilities">
+		<table>
+			<thead>
+				<tr>
+					<th scope="col">Language</th>
+					{CAPS.map((c) => <th scope="col"><a href={`/api/${c.id}/`}>{c.label}</a></th>)}
+				</tr>
+			</thead>
+			<tbody>
+				{rows.map((r) => (
+					<tr data-main={r.main ? '' : undefined} data-find={`${plain(r.name)}|${r.code}|${r.two ?? ''}`} data-can={Object.keys(r.can).join(' ')} hidden={!r.main}>
+						<th scope="row">{r.name} <code>{r.code}</code></th>
+						{CAPS.map((c) => (
+							<td>
+								{r.can[c.id] === 1 && <span class="yes">Yes</span>}
+								{r.can[c.id] === 2 && <span class="limited">Limited</span>}
+								{!r.can[c.id] && <span class="no" aria-label="No">–</span>}
+							</td>
+						))}
+					</tr>
+				))}
+			</tbody>
+		</table>
+	</div>
+	<p class="none" hidden>No language matches. Try its English name or its code.</p>
+</ola-languages>
+
+<script>
+	class OlaLanguages extends HTMLElement {
+		connectedCallback() {
+			const input = this.querySelector('input')!;
+			const select = this.querySelector('select')!;
+			const button = this.querySelector('button')!;
+			const count = this.querySelector('.count')!;
+			const none = this.querySelector<HTMLElement>('.none')!;
+			const scroll = this.querySelector<HTMLElement>('.scroll')!;
+			const rows = [...this.querySelectorAll<HTMLElement>('tbody tr')];
+			const allLabel = button.textContent!;
+			let all = false;
+			const update = () => {
+				const q = input.value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+				const cap = select.value;
+				let shown = 0;
+				for (const row of rows) {
+					const [name, code, two] = row.dataset.find!.split('|');
+					const match = (!q || (q.length > 2 ? name.includes(q) : name.split(/[^a-z]+/).some((w) => w.startsWith(q))) || code === q || two === q) && (!cap || row.dataset.can!.split(' ').includes(cap));
+					const show = match && (all || !!q || !!cap || row.dataset.main !== undefined);
+					row.hidden = !show;
+					if (show) shown++;
+				}
+				count.textContent = `${shown} of ${rows.length} languages`;
+				button.hidden = !!q || !!cap;
+				button.textContent = all ? `Show the main ${this.dataset.main}` : allLabel;
+				button.setAttribute('aria-pressed', String(all));
+				none.hidden = scroll.hidden = false;
+				none.hidden = shown > 0;
+				scroll.hidden = shown === 0;
+			};
+			input.addEventListener('input', update);
+			select.addEventListener('change', update);
+			button.addEventListener('click', () => {
+				all = !all;
+				update();
+			});
+			update();
+		}
+	}
+	customElements.define('ola-languages', OlaLanguages);
+</script>
+
+<style>
+	/* Seven capabilities need more room than Starlight's text column. */
+	:global(:root) {
+		--sl-content-width: 58rem;
+	}
+	ola-languages {
+		display: block;
+		margin-block: 1.5rem;
+	}
+	[hidden] {
+		display: none !important;
+	}
+	.controls {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+		gap: 0.75rem;
+	}
+	.controls span {
+		display: block;
+		margin-bottom: 0.25rem;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+	}
+	input,
+	select {
+		width: 100%;
+		height: 2.6rem;
+		padding-inline: 0.75rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.5rem;
+		background: var(--sl-color-black);
+		color: var(--sl-color-white);
+		font: inherit;
+		font-size: var(--sl-text-base);
+	}
+	.bar {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		min-height: 2.5rem;
+		margin-block: 0.5rem;
+		font-size: var(--sl-text-sm);
+		color: var(--sl-color-gray-3);
+	}
+	.bar p {
+		margin: 0;
+	}
+	button {
+		padding: 0.35rem 0.75rem;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.5rem;
+		background: none;
+		color: var(--sl-color-white);
+		font: inherit;
+		cursor: pointer;
+	}
+	button:hover {
+		border-color: var(--sl-color-gray-4);
+	}
+	.scroll {
+		overflow: auto;
+		max-height: 70vh;
+		border: 1px solid var(--sl-color-gray-5);
+		border-radius: 0.5rem;
+	}
+	table {
+		width: 100%;
+		border-collapse: separate;
+		border-spacing: 0;
+		font-size: var(--sl-text-sm);
+	}
+	th,
+	td {
+		padding: 0.55rem 0.7rem;
+		border-bottom: 1px solid var(--sl-color-gray-6);
+		text-align: start;
+		vertical-align: middle;
+	}
+	thead th {
+		position: sticky;
+		top: 0;
+		z-index: 1;
+		min-width: 5.6rem;
+		background: var(--sl-color-gray-6);
+		font-weight: 600;
+		line-height: 1.25;
+		color: var(--sl-color-white);
+	}
+	thead a {
+		color: inherit;
+		text-decoration: none;
+	}
+	thead a:hover {
+		text-decoration: underline;
+	}
+	th:first-child {
+		position: sticky;
+		inset-inline-start: 0;
+		min-width: 9rem;
+		background: var(--sl-color-black);
+	}
+	thead th:first-child {
+		z-index: 2;
+		background: var(--sl-color-gray-6);
+	}
+	tbody th {
+		font-weight: 500;
+		color: var(--sl-color-white);
+	}
+	code {
+		font-size: 0.8em;
+		color: var(--sl-color-gray-3);
+	}
+	.yes {
+		font-weight: 600;
+		color: var(--sl-color-text-accent);
+	}
+	.limited {
+		color: var(--sl-color-gray-2);
+	}
+	.no {
+		color: var(--sl-color-gray-4);
+	}
+</style>
