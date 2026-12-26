@@ -7,6 +7,7 @@ const CAPS = [
 	{ id: 'decisions', label: 'Decisions' },
 	{ id: 'extraction', label: 'Document extraction' },
 	{ id: 'language-id', label: 'Language ID' },
+	{ id: 'word-labels', label: 'Word labels (beta)', href: '/api/language-id/#mixed-languages-beta' },
 	{ id: 'diacritics', label: 'Diacritics' },
 	{ id: 'speech', label: 'Text to speech' },
 	{ id: 'questions', label: 'Question generation' },
@@ -16,7 +17,7 @@ const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').
 // Shown before any search: languages that more than language ID and question generation support.
 const rows = languages.map((l) => {
 	const can = l.can as Record<string, number>;
-	return { ...l, can, main: Object.keys(can).some((c) => c !== 'language-id' && c !== 'questions') };
+	return { ...l, can, main: Object.keys(can).some((c) => !['language-id', 'word-labels', 'questions'].includes(c)) };
 });
 const main = rows.filter((r) => r.main).length;
 ---
@@ -44,7 +45,7 @@ const main = rows.filter((r) => r.main).length;
 			<thead>
 				<tr>
 					<th scope="col">Language</th>
-					{CAPS.map((c) => <th scope="col"><a href={`/api/${c.id}/`}>{c.label}</a></th>)}
+					{CAPS.map((c) => <th scope="col"><a href={c.href ?? `/api/${c.id}/`}>{c.label}</a></th>)}
 				</tr>
 			</thead>
 			<tbody>
@@ -103,6 +104,9 @@ const main = rows.filter((r) => r.main).length;
 				all = !all;
 				update();
 			});
+			// /reference/languages/?can=word-labels opens the list for one capability.
+			const can = new URLSearchParams(location.search).get('can');
+			if (can && [...select.options].some((o) => o.value === can)) select.value = can;
 			update();
 		}
 	}
@@ -110,9 +114,9 @@ const main = rows.filter((r) => r.main).length;
 </script>
 
 <style>
-	/* Seven capabilities need more room than Starlight's text column. */
+	/* Eight columns need more room than Starlight's text column. */
 	:global(:root) {
-		--sl-content-width: 58rem;
+		--sl-content-width: 64rem;
 	}
 	ola-languages {
 		display: block;

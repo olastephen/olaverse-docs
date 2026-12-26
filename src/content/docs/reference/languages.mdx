@@ -21,6 +21,7 @@ Search for a language to see what you can do with it, or pick a capability to se
 | [Decisions](/api/decisions/) | `purplemist-mini-2.0` | 19 tested. It works in many others, but its probabilities haven't been checked there. | |
 | [Document extraction](/api/extraction/) | `mist-extract-1.0` | 9 for every kind of document, 24 limited | In 14 African languages, best for the names of people, organisations, places and dates. In ten other major languages, trained on few documents. |
 | [Language identification](/api/language-id/) | `lid-neural-608`, `lid-lite-608` | 608, counting a language written in two scripts as two | |
+| [Word labels (beta)](/api/language-id/#mixed-languages-beta) | `yellowmist-switch-1.0` | 425, 12 of them limited | Written without spaces between words, such as Thai and Burmese, so labels cover long pieces; or, for Manipuri and Susu, only some of the language's scripts are covered. Chinese, Japanese and Korean writing is not covered. |
 | [Diacritic restoration](/api/diacritics/) | `diacnet-2.0`, `diacnet-mini-2.0`, `diactag-2.0` | 11 | |
 | [Text to speech](/api/speech/) | `mist-tts-mini-1.0` | 10, with 4 to 6 voices each | |
 | [Question generation](/api/questions/) | `mist-qg-1.1` | 324 | Little training text (under 1,000 passages), so more of the questions need checking. |
@@ -28,6 +29,6 @@ Search for a language to see what you can do with it, or pick a capability to se
 
 ## Language codes
 
-The codes are ISO 639-3. Close variants share a row, such as Standard Arabic (`arb`) with Arabic (`ara`), so the counts in the list are a little lower than the ones above. Language identification answers with the variant's own code: `swh` for Swahili, `cmn` for Mandarin Chinese and `arb` for Standard Arabic.
+The codes are ISO 639-3. Close variants share a row, such as Standard Arabic (`arb`) with Arabic (`ara`), so the counts in the list are a little lower than the ones above. Language identification answers with the variant's own code: `swh` for Swahili, `cmn` for Mandarin Chinese and `arb` for Standard Arabic. When you name `languages` for word labels, use `fil` for Tagalog (Filipino).
 
 Where an endpoint takes a `language`, its page lists the codes it accepts.
