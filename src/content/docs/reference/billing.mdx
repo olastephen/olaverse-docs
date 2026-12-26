@@ -26,6 +26,8 @@ Prices are in US dollars. Each model is charged in the unit that fits what it do
 | `diactag-2.0` | `/v1/diacritize` | <Price model="diactag-2.0" /> |
 | `mist-tts-mini-1.0` | `/v1/speech` | <Price model="mist-tts-mini-1.0" /> |
 
+A language identification call that returns word labels (`"segments": true`) costs the `lid-neural-608` price, whichever model you choose.
+
 For scale: a typical decision of about 1,900 tokens on `purplemist-mini-2.0` costs about <Price model="purplemist-mini-2.0" format="per-1000" tokens={1900} /> per 1,000 decisions, and a one-page text receipt on `mist-extract-1.0` (about 1,300 tokens in, 120 out) about $0.0015.
 
 These prices are read live from [`GET /v1/models`](/reference/models/#utility-endpoints), so they are always the ones you are charged.

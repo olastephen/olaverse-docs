@@ -24,6 +24,8 @@ print(r["language"], r["confidence"])   # yor 0.97
 | `model` | `lid-neural-608` | `lid-neural-608` is the most accurate; `lid-lite-608` (fastText) is the fastest. |
 | `mode` | `traffic` | `traffic` is for user input, chat and routing: on short text it leans towards the languages people actually use. `coverage` treats every language equally, for building corpora. |
 | `top_k` | `3` | 1 to 25 runner-up languages in `top`. |
+| `segments` | `false` | `true` also gives the language of every word (beta), for messages that mix languages. |
+| `languages` | none | With `segments`: up to 6 languages you expect, e.g. `["kin", "eng"]`. Naming them is more accurate. |
 
 ## Response
 
@@ -41,6 +43,32 @@ print(r["language"], r["confidence"])   # yor 0.97
 - `language` is ISO 639-3, and `label` adds the script (`yor_Latn`, `srp_Cyrl`).
 - `zxx_Zxxx` means no language was found: the text is code, numbers or symbols. A warning says so.
 - `language_name` is the language's English name, on the answer and on every entry in `top`: the name people use (`Luganda`, `Chichewa`), from ISO 639-3. The codes in `language` and `label` are always ISO 639-3 and ISO 15924.
+
+## Mixed languages (beta)
+
+Add `"segments": true` to label every word when a message moves between languages.
+
+```python
+r = call("/v1/language-id", {"text": "Murakoze cyane, I will call you tomorrow", "segments": True})
+print(r["mixed"])                                               # True
+print([(s["text"], s["language"]) for s in r["segments"]])      # [('Murakoze cyane,', 'kin'), ('I will call you tomorrow', 'eng')]
+```
+
+The answer keeps every field above and adds:
+
+- `mixed`: `true` when the text has more than one language.
+- `languages`: each language found, with its number of words and `share` of the text.
+- `segments`: runs of words in one language, with `start` and `end` character positions and a `confidence`.
+- `words`: the same for each word. Numbers and symbols have `"language": null`.
+- `segments_model`: `yellowmist-switch-1.0`.
+
+Things to know:
+
+- It covers about 450 of the 608 languages. For the others you still get the main language, and a warning says word labels are not available. A language named in `languages` that isn't covered returns `400`.
+- Name the languages when you know them. Without `languages`, the choice is mainly between the text's main language, English, and French for African languages, so a wrong main language carries over to the words. This matters most for close pairs such as Kinyarwanda and Kirundi, and for very short messages.
+- Words are split on spaces, so languages written without spaces, such as Thai, are labelled in long pieces.
+- A text with word labels is billed at the `lid-neural-608` price, whichever `model` you choose.
+- Batch calls take up to 64 texts with `segments`.
 
 ## Batch
 

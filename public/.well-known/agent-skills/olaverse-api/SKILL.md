@@ -85,6 +85,8 @@ clients `POST /v1/systemone` (decisions), with base URL `https://api.olaverselab
 - `POST /v1/language-id` `{"text": "Mo fẹ́ lọ sí ọjà"}` returns `language` (ISO 639-3, e.g. `yor`), `script`, `label`
   (`yor_Latn`), `confidence`, `top`. `mode`: `traffic` (default, user input) or `coverage` (corpora). `zxx_Zxxx` means
   no language (code, numbers).
+  Mixed languages (beta): `"segments": true` adds `mixed`, `segments` and `words` with a language each; send the
+  languages you expect in `"languages": ["kin", "eng"]` when you know them (more accurate).
 - `POST /v1/diacritize` `{"text": "se eranko naa si gbo o?", "language": "yor"}` returns `{"text": "ṣé ẹranko náà sì gbọ́ ọ?"}`.
   `language`: `yor`, `ibo`, `hau`, `vie`, `pol`, `tur`, `por`, `spa`, `fra`, `ita`, `ara`, or `auto`. `diactag-2.0` is
   cheapest and never changes a letter.
