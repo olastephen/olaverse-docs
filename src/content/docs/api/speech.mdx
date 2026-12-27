@@ -31,7 +31,7 @@ with open("hello.mp3", "wb") as f:
 | Field | Default | Notes |
 | --- | --- | --- |
 | `model` | `mist-tts-mini-1.0` | `mist-tts-mini-1.0` or `mist-tts-1.1`. |
-| `text` | required | Up to 2,000 characters, or 1,000 with `mist-tts-1.1`. Send longer text in several calls. |
+| `text` | required | Up to 2,000 characters, or 1,000 with `mist-tts-1.1`. Send longer text in several calls. Can hold [expression tags](#expressions-beta) (beta). |
 | `language` | the voice's own | A code from the table below, or its 2-letter code (`yo`, `ha`, `sw`…). |
 | `voice` | the language's first | A voice from the table below. |
 | `format` | `mp3` | `mp3` or `wav`. |
@@ -155,6 +155,25 @@ r = call("/v1/speech", {"model": "mist-tts-1.1", "text": "Le marché ouvre tôt 
 Quality varies by language, and is weakest in Chichewa and Fula. The [model card](https://huggingface.co/olaverse/MIST-TTS-1.1#evaluation) has results for 21 of the 30.
 
 Hear every voice in the [console](https://console.olaverselab.com/voices). `GET /v1/models` lists them too.
+
+## Expressions (beta)
+
+With `mist-tts-1.1`, write a tag in the text to change how a line is spoken:
+
+```python
+r = call("/v1/speech", {"model": "mist-tts-1.1", "voice": "grace",
+                        "text": "<happy> It's so good to see you again! <laugh> Come in, come in!"})
+```
+
+| Kind | Tags | Where it goes |
+| --- | --- | --- |
+| Emotions | `<happy>` `<sad>` `<angry>` `<afraid>` `<excited>` `<surprised>` `<whisper>` | Before the words it is for. It lasts until the next emotion tag. |
+| Sounds | `<laugh>` `<sigh>` `<cough>` | Where the sound should come. |
+
+- A tag nudges the voice and does not always work, so listen before you publish. `<excited>`, `<happy>` and `<sad>` work best; `<afraid>` and `<surprised>` rarely do.
+- Wording that fits the emotion helps, and so does trying again: each call sounds a little different.
+- Write tags in lower case. They count as characters.
+- `mist-tts-mini-1.0` has no tags. It leaves them out and says so in `warnings`.
 
 ## Response
 
