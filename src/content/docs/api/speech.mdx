@@ -33,12 +33,14 @@ with open("hello.mp3", "wb") as f:
 | `model` | `mist-tts-mini-1.0` | `mist-tts-mini-1.0` or `mist-tts-1.1`. |
 | `text` | required | Up to 2,000 characters, or 1,000 with `mist-tts-1.1`. Send longer text in several calls. Can hold [expression tags](#expressions-beta) (beta). |
 | `language` | the voice's own | A code from the table below, or its 2-letter code (`yo`, `ha`, `sw`…). |
-| `voice` | the language's first | A voice from the table below. |
+| `voice` | the language's first | A voice from the table below, or the id of [your own saved voice](#voice-cloning-beta) (beta). |
+| `voice_clip` | none | A recording to imitate for this call only, in base64. See [Voice cloning](#voice-cloning-beta) (beta). |
+| `voice_consent` | `false` | Must be `true` with `voice_clip`. |
 | `format` | `mp3` | `mp3` or `wav`. |
 | `temperature` | `0.3` | 0 to 1. Higher is livelier and less exact. |
 | `stream` | `false` | `true` sends each sentence as soon as it is spoken. See [Streaming](#streaming). |
 
-Give a `language`, a `voice` or both.
+Give a `language`, a `voice` or both. A `voice_clip` needs a `language` and no `voice`.
 
 ## Voices
 
@@ -175,6 +177,42 @@ r = call("/v1/speech", {"model": "mist-tts-1.1", "voice": "grace",
 - Write tags in lower case. They count as characters.
 - `mist-tts-mini-1.0` has no tags. It leaves them out and says so in `warnings`.
 
+## Voice cloning (beta)
+
+Save a short recording to your account, and `mist-tts-1.1` reads your text in a similar voice. Expect a rough match: it often misses parts of the person's voice and accent. When it has to sound right every time, use a built-in voice.
+
+You can do this in the [console](https://console.olaverselab.com/voices), under **My voices**, or here:
+
+```python
+with open("me.wav", "rb") as f:
+    clip = base64.b64encode(f.read()).decode()
+
+mine = call("/v1/voices", {"name": "My voice", "language": "en", "audio": clip, "consent": True})
+
+r = call("/v1/speech", {"text": "The market opens early.", "voice": mine["id"]})
+```
+
+| Call | What it does |
+| --- | --- |
+| `POST /v1/voices` | Saves a voice from `name`, `language` (the one spoken in the recording), `audio` and `consent`. Returns its `id`. |
+| `GET /v1/voices` | Lists your voices. |
+| `GET /v1/voices/{id}` | Returns one, with its recording as base64 WAV in `audio`. |
+| `DELETE /v1/voices/{id}` | Deletes the voice and its recording. This can't be undone. |
+
+- **The recording:** 5 to 10 seconds of one person, in a quiet room, as WAV, MP3, FLAC or OGG. Only the first 10 seconds are used, and the file can be up to about 3 MB.
+- **Permission:** `consent` must be `true`. It confirms that this is your own voice, or that its owner has agreed to this use.
+- **Privacy:** we keep the recording until you delete it. Only your account can play, use or delete it, and it is never used for training.
+- **Limits:** 20 voices per account. No streaming yet, and `mist-tts-1.1` only.
+- **Price:** saving, listing and deleting voices is free. Speech costs the same as with a built-in voice.
+- **Other languages:** a saved voice reads in its own language unless you send a `language`.
+
+To use a recording once without saving it, send it with the text. It is not stored:
+
+```python
+r = call("/v1/speech", {"text": "Bonjour tout le monde.", "language": "fr",
+                        "voice_clip": clip, "voice_consent": True})
+```
+
 ## Response
 
 ```json
@@ -183,7 +221,7 @@ r = call("/v1/speech", {"model": "mist-tts-1.1", "voice": "grace",
  "warnings": [], "usage": {"characters": 24}}
 ```
 
-`audio` is the sound file in base64, and `duration` is its length in seconds.
+`audio` is the sound file in base64, and `duration` is its length in seconds. `voice` is `null` when you sent a `voice_clip`.
 
 ## Streaming
 
