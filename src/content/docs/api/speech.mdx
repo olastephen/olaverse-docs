@@ -141,6 +141,30 @@ data: {"done": true, "duration": 3.92, "model": "mist-tts-mini-1.0", "language":
 - A mistake in the request gives an ordinary error, not a stream. If something fails part-way, the last event is `{"error": {"code": 502, "message": "..."}}`.
 - The whole text is charged when the call starts, even if you stop listening.
 
+## More languages
+
+[MIST-TTS-1.1](https://huggingface.co/olaverse/MIST-TTS-1.1) speaks 30 languages. It is not on the API: download it and run it on your own computer. It is open source under Apache 2.0.
+
+Besides the ten languages above, it speaks Acholi, Bambara, Baoulé, Chichewa, Dholuo, Dutch, French, Fula, German, Italian, Kikuyu, Lingala, Ndebele, Oromo, Polish, Portuguese, Runyankole, Shona, Spanish and Wolof.
+
+```bash
+pip install "olaverse[tts]>=0.4.6"
+```
+
+```python
+from olaverse import MISTTTS
+
+tts = MISTTTS("olaverse/MIST-TTS-1.1")
+tts.speak("Le marché ouvre tôt le matin.", language="french").save("bonjour.wav")
+
+tts.voices("wolof")     # the voices for a language
+```
+
+- **Voices:** 94 are built in, including the 55 above. Any voice can speak any of the languages.
+- **Quality varies by language.** It is weakest in Chichewa and Fula. The [model card](https://huggingface.co/olaverse/MIST-TTS-1.1#evaluation) has the results for each language.
+- **Try it first** in the [free demo](https://huggingface.co/spaces/olaverse/MIST-TTS-Mini).
+- For the ten languages on the API, `mist-tts-mini-1.0` is smaller and slightly clearer.
+
 ## Getting the best results
 
 - **Yorùbá:** include the tone marks. If your text has none, restore them first with [`/v1/diacritize`](/api/diacritics/).
