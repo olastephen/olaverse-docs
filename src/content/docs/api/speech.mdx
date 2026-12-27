@@ -1,6 +1,6 @@
 ---
 title: Text to speech
-description: Read text aloud in ten languages, in 55 built-in voices.
+description: Read text aloud in 30 languages, in 94 built-in voices.
 ---
 
 import Price from '../../../components/Price.astro';
@@ -9,7 +9,14 @@ import Price from '../../../components/Price.astro';
 	<code>POST /v1/speech</code><code><Price model="speech" format="from" /></code>
 </div>
 
-Turns text into speech in Yorùbá, Hausa, Igbo, Nigerian Pidgin, Ewe, Akan (Twi), Swahili, Luganda, Kinyarwanda and English, with [MIST-TTS-Mini-1.0](https://huggingface.co/olaverse/MIST-TTS-Mini-1.0).
+Turns text into speech, with a choice of two models:
+
+| Model | Languages | Voices | Text per call | Price |
+| --- | --- | --- | --- | --- |
+| [`mist-tts-mini-1.0`](https://huggingface.co/olaverse/MIST-TTS-Mini-1.0) (default) | 10 | 55 | 2,000 characters | <Price model="mist-tts-mini-1.0" /> |
+| [`mist-tts-1.1`](https://huggingface.co/olaverse/MIST-TTS-1.1) | 30 | 94 | 1,000 characters | <Price model="mist-tts-1.1" /> |
+
+The Mini is faster, and slightly clearer in its ten languages. Use `mist-tts-1.1` for the other 20, or when one voice should speak several languages.
 
 ```python
 import base64
@@ -23,7 +30,8 @@ with open("hello.mp3", "wb") as f:
 
 | Field | Default | Notes |
 | --- | --- | --- |
-| `text` | required | Up to 2,000 characters. Send longer text in several calls. |
+| `model` | `mist-tts-mini-1.0` | `mist-tts-mini-1.0` or `mist-tts-1.1`. |
+| `text` | required | Up to 2,000 characters, or 1,000 with `mist-tts-1.1`. Send longer text in several calls. |
 | `language` | the voice's own | A code from the table below, or its 2-letter code (`yo`, `ha`, `sw`…). |
 | `voice` | the language's first | A voice from the table below. |
 | `format` | `mp3` | `mp3` or `wav`. |
@@ -94,7 +102,59 @@ The first voice of each language is its default. The descriptions are suggestion
 | English | `eng` | `james` | Deep and even, for reading the newspaper |
 | English | `eng` | `henry` | Low and easy-going, for podcasts |
 
-[Hear every voice](https://www.olaverselab.com/models/mist-tts). `GET /v1/models` lists them too.
+### More languages with mist-tts-1.1
+
+`mist-tts-1.1` has every voice above and these. Any of its voices can speak any of its 30 languages: give both a `language` and a `voice`.
+
+```python
+r = call("/v1/speech", {"model": "mist-tts-1.1", "text": "Le marché ouvre tôt le matin.", "language": "fra", "voice": "yetunde"})
+```
+
+| Language | `language` | `voice` | Sounds like |
+| --- | --- | --- | --- |
+| Acholi | `ach` | `okello` | Low and steady, for reading the newspaper |
+| Acholi | `ach` | `lamaro` | Slow and even, for lessons |
+| Bambara | `bam` | `modibo` | Low and expressive, for folk tales |
+| Bambara | `bam` | `sira` | Quick and even, for announcements |
+| Baoulé | `bci` | `konan` | Slow with clear pauses, for dictation |
+| Baoulé | `bci` | `akissi` | High and unhurried, for bedtime stories |
+| Chichewa | `nya` | `chikondi` | High and expressive, with long pauses, for storytelling |
+| Dholuo | `luo` | `achieng` | High, quick and lively, for radio |
+| Dholuo | `luo` | `otieno` | Low and even, for reading the newspaper |
+| Dutch | `nld` | `sanne` | High and clear, for phone menus |
+| Dutch | `nld` | `femke` | Bright and quick, for announcements |
+| French | `fra` | `julien` | Deep and steady, for documentaries |
+| French | `fra` | `mathieu` | Low and even, for audiobooks |
+| Fula | `ful` | `aissatou` | Quick and steady, for announcements |
+| Fula | `ful` | `demba` | Slow and very even, for dictation |
+| German | `deu` | `lena` | Brisk and even, for news headlines |
+| German | `deu` | `klara` | Bright and expressive, for storytelling |
+| Italian | `ita` | `marco` | Low and brisk, for news headlines |
+| Italian | `ita` | `chiara` | High and lively, for adverts and promos |
+| Kikuyu | `kik` | `wanjiru` | Brisk and flowing, for customer service |
+| Kikuyu | `kik` | `njeri` | Bright and lively, for radio |
+| Lingala | `lin` | `elikya` | Slow with long pauses, for lessons |
+| Lingala | `lin` | `tresor` | Low and expressive, for folk tales |
+| Ndebele | `nde` | `thandeka` | Bright and expressive, for storytelling |
+| Ndebele | `nde` | `themba` | Low and very expressive, for folk tales |
+| Oromo | `orm` | `chaltu` | Very high and quick, for children's stories |
+| Oromo | `orm` | `lensa` | High, quick and very even, for announcements |
+| Polish | `pol` | `marek` | Low and brisk, for news headlines |
+| Polish | `pol` | `piotr` | Deep and quick, for match commentary |
+| Portuguese | `por` | `rui` | Low and unhurried, for podcasts |
+| Portuguese | `por` | `duarte` | Very deep and expressive, for documentaries |
+| Runyankole | `nyn` | `mwesigwa` | Low, slow and expressive, for audiobooks |
+| Runyankole | `nyn` | `kemigisha` | Clear, with long pauses, for phone menus |
+| Shona | `sna` | `rudo` | Bright and lively, for storytelling |
+| Shona | `sna` | `chipo` | Slow and even, with long pauses, for lessons |
+| Spanish | `spa` | `diego` | Low and quick, for radio |
+| Spanish | `spa` | `cruz` | Expressive and unhurried, for storytelling |
+| Wolof | `wol` | `ndeye` | High and slow, for bedtime stories |
+| Wolof | `wol` | `coumba` | High and expressive, for children's stories |
+
+Quality varies by language, and is weakest in Chichewa and Fula. The [model card](https://huggingface.co/olaverse/MIST-TTS-1.1#evaluation) has results for 21 of the 30.
+
+Hear every voice in the [console](https://console.olaverselab.com/voices). `GET /v1/models` lists them too.
 
 ## Response
 
@@ -141,36 +201,9 @@ data: {"done": true, "duration": 3.92, "model": "mist-tts-mini-1.0", "language":
 - A mistake in the request gives an ordinary error, not a stream. If something fails part-way, the last event is `{"error": {"code": 502, "message": "..."}}`.
 - The whole text is charged when the call starts, even if you stop listening.
 
-## More languages
-
-[MIST-TTS-1.1](https://huggingface.co/olaverse/MIST-TTS-1.1) speaks 30 languages. It is not on the API: download it and run it on your own computer. It is open source under Apache 2.0.
-
-Besides the ten languages above, it speaks Acholi, Bambara, Baoulé, Chichewa, Dholuo, Dutch, French, Fula, German, Italian, Kikuyu, Lingala, Ndebele, Oromo, Polish, Portuguese, Runyankole, Shona, Spanish and Wolof.
-
-First accept the terms on the [model page](https://huggingface.co/olaverse/MIST-TTS-1.1) with a free Hugging Face account. Access is immediate. Then install the library and sign in:
-
-```bash
-pip install "olaverse[tts]>=0.4.6"
-hf auth login
-```
-
-```python
-from olaverse import MISTTTS
-
-tts = MISTTTS("olaverse/MIST-TTS-1.1")
-tts.speak("Le marché ouvre tôt le matin.", language="french").save("bonjour.wav")
-
-tts.voices("wolof")     # the voices for a language
-```
-
-- **Voices:** 94 are built in, including the 55 above. Any voice can speak any of the languages.
-- **Quality varies by language.** It is weakest in Chichewa and Fula. The [model card](https://huggingface.co/olaverse/MIST-TTS-1.1#evaluation) has the results for each language.
-- **Try it first** in the [free demo](https://huggingface.co/spaces/olaverse/MIST-TTS-Mini).
-- For the ten languages on the API, `mist-tts-mini-1.0` is smaller and slightly clearer.
-
 ## Getting the best results
 
 - **Yorùbá:** include the tone marks. If your text has none, restore them first with [`/v1/diacritize`](/api/diacritics/).
 - **Igbo:** leave tone marks out, as in everyday spelling.
-- **Numbers, dates and money:** read for you in English, Nigerian Pidgin, Swahili, Hausa and Igbo, and digit by digit in Yorùbá. Dates are read day first. In Ewe, Akan (Twi), Luganda and Kinyarwanda, write them as words: digits may be read wrongly, and `warnings` says so.
+- **Numbers, dates and money:** read for you in English, Nigerian Pidgin, Swahili, Hausa and Igbo, and digit by digit in Yorùbá. Dates are read day first. With `mist-tts-1.1`, they are also read in French, Spanish, Portuguese, German, Italian, Dutch and Polish. In the other languages, write them as words: digits may be read wrongly, and `warnings` says so.
 - **Response time:** speech is made faster than it plays, but a long text still takes time. Set [`stream`](#streaming) to start playing after the first sentence.

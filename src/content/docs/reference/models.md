@@ -46,9 +46,8 @@ All Olaverse models are open-weight and published on [Hugging Face](https://hugg
 
 | Model | Size | Notes |
 | --- | --- | --- |
-| [`mist-tts-mini-1.0`](https://huggingface.co/olaverse/MIST-TTS-Mini-1.0) | 89M | Ten languages and 55 built-in voices. Up to 2,000 characters a call, returned as MP3 or WAV. |
-
-Need another language? [MIST-TTS-1.1](https://huggingface.co/olaverse/MIST-TTS-1.1) speaks 30. It is not on the API: [run it yourself](/api/speech/#more-languages).
+| [`mist-tts-mini-1.0`](https://huggingface.co/olaverse/MIST-TTS-Mini-1.0) (default) | 89M | Ten languages and 55 built-in voices. Up to 2,000 characters a call, returned as MP3 or WAV. |
+| [`mist-tts-1.1`](https://huggingface.co/olaverse/MIST-TTS-1.1) | 336M | 30 languages and 94 built-in voices; any voice speaks any language. Up to 1,000 characters a call. |
 
 ## Question generation
 
