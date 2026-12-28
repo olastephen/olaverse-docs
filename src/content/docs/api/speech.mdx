@@ -202,7 +202,7 @@ r = call("/v1/speech", {"text": "The market opens early.", "voice": mine["id"]})
 - **The recording:** 5 to 10 seconds of one person, in a quiet room, as WAV, MP3, FLAC or OGG. Only the first 10 seconds are used, and the file can be up to about 3 MB.
 - **Permission:** `consent` must be `true`. It confirms that this is your own voice, or that its owner has agreed to this use.
 - **Privacy:** we keep the recording until you delete it. Only your account can play, use or delete it, and it is never used for training.
-- **Limits:** 20 voices per account. No streaming yet, and `mist-tts-1.1` only.
+- **Limits:** 20 voices per account, and `mist-tts-1.1` only. Saved voices can be [streamed](#streaming); a `voice_clip` can't.
 - **Price:** saving, listing and deleting voices is free. Speech costs the same as with a built-in voice.
 - **Other languages:** a saved voice reads in its own language unless you send a `language`.
 
